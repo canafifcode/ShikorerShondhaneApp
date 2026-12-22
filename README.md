@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shikorer Shondhane
 
-## Getting Started
+Family website: family tree (ancestors, descendants, branches), yearly picnic events, and photo/video memories uploaded by members.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage) · React Flow (tree viewer)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Setup
+
+1. **Create a Supabase project** at <https://supabase.com>.
+2. **Run the schema:** open *SQL Editor* in the Supabase dashboard, paste [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql), and run it.
+3. **Set environment variables:** copy `.env.example` to `.env.local` and fill in the project URL and publishable key from *Project Settings → API Keys*.
+4. **Set the auth redirect URL:** in *Authentication → URL Configuration*, set *Site URL* to `http://localhost:3000` (your real domain in production) and add `http://localhost:3000/auth/confirm` to *Redirect URLs*.
+5. **Start the app:**
+   ```bash
+   npm install
+   npm run dev
+   ```
+6. **Create the first admin:** sign up at <http://localhost:3000/signup>, confirm the email, then run this in the SQL editor:
+   ```sql
+   update public.profiles
+   set role = 'admin', status = 'approved'
+   where email = 'you@example.com';
+   ```
+   Then sign in at <http://localhost:3000/admin/login>. Other admins can be promoted from the *Members* page.
+
+## How access works
+
+| Who | Can do |
+|---|---|
+| Visitors | See the home page and the list of events |
+| Signed-up, not yet approved | See their account page with a "waiting for approval" notice |
+| Approved members | See the family tree, people and approved media; upload photos/videos (held for review) |
+| Admins | Everything above, plus edit the tree, events and members, and approve uploads, at `/admin` |
+
+Admins use a separate login (`/admin/login`) and panel (`/admin`). Both sides share one Supabase account system; the admin login refuses accounts without the admin role, and every admin page checks the role again on the server. The database's row-level security enforces the same rules, so they hold even if someone calls the API directly.
+
+## Project layout
+
+```
+src/
+  proxy.ts                 refreshes the session; sends signed-out users to the right login
+  lib/
+    supabase/              server and browser Supabase clients
+    auth.ts                getSession, requireUser, requireAdmin
+    types.ts               table types (replace with `supabase gen types` later)
+  app/
+    (site)/                public and member pages: home, events, tree, login, signup, account
+    admin/login/           admin login
+    admin/(panel)/         admin panel: dashboard, members (guarded by requireAdmin)
+    auth/confirm/          handles links in confirmation emails
+supabase/migrations/       database schema, security rules, storage bucket
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Family tree model
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+People are rows in `persons`; family links are rows in `relationships`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `parent_of`: `person_a` is a parent of `person_b`
+- `spouse_of`: `person_a` and `person_b` are married (stored once, smaller id first)
 
-## Learn More
+`get_descendants(person_id)` and `get_ancestors(person_id)` return everyone below or above a person, with the number of generations between them:
 
-To learn more about Next.js, take a look at the following resources:
+```ts
+const { data } = await supabase.rpc("get_descendants", { root: personId });
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Uploads
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Files go straight from the browser to the private `media` bucket under `<user_id>/<event_id>/...`, so large videos never pass through the Next.js server. A `media` row is created with status `pending`; an admin approves it before other members can see it. Files are shown through signed URLs.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Supabase free plan limits each upload to 50 MB. For longer videos, upgrade the plan or move video to a service such as Mux or Cloudflare Stream.
