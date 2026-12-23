@@ -1,9 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { env } from "@/lib/env";
 
 /** Supabase client for Server Components, Server Actions and Route Handlers. */
 export async function createClient() {
+  // The client reads the clock (session expiry) and the user's real cookies,
+  // so it must only run for an actual request, never during prerendering.
+  // Callers in Server Components must sit inside <Suspense> (or loading.tsx).
+  await connection();
   const cookieStore = await cookies();
 
   return createServerClient(env.supabaseUrl, env.supabaseKey, {

@@ -7,7 +7,7 @@ Family website: family tree (ancestors, descendants, branches), yearly picnic ev
 ## Setup
 
 1. **Create a Supabase project** at <https://supabase.com>.
-2. **Run the schema:** open *SQL Editor* in the Supabase dashboard, paste [supabase/migrations/0001_init.sql](supabase/migrations/0001_init.sql), and run it.
+2. **Run the schema:** open *SQL Editor* in the Supabase dashboard and run each file in [supabase/migrations/](supabase/migrations/) in order (`0001_init.sql`, then `0002_grants.sql`).
 3. **Set environment variables:** copy `.env.example` to `.env.local` and fill in the project URL and publishable key from *Project Settings → API Keys*.
 4. **Set the auth redirect URL:** in *Authentication → URL Configuration*, set *Site URL* to `http://localhost:3000` (your real domain in production) and add `http://localhost:3000/auth/confirm` to *Redirect URLs*.
 5. **Start the app:**

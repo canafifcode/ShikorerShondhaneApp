@@ -19,13 +19,19 @@ export async function adminLogin(_: FormState, formData: FormData): Promise<Form
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) return { error: "Email or password is incorrect." };
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, status")
     .eq("id", data.user.id)
     .single();
 
-  if (profile?.role !== "admin" || profile.status !== "approved") {
+  if (profileError) {
+    console.error("Admin login: could not read profile", profileError);
+    await supabase.auth.signOut();
+    return { error: "Couldn't check admin access. Please try again, or check the server log." };
+  }
+
+  if (profile.role !== "admin" || profile.status !== "approved") {
     await supabase.auth.signOut();
     return { error: "This account does not have admin access." };
   }
