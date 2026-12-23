@@ -5,8 +5,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
 import { env } from "@/lib/env";
+import type { FormState } from "@/lib/forms";
 
-export type FormState = { error?: string; message?: string };
 
 const loginSchema = z.object({
   email: z.email("Enter a valid email address."),

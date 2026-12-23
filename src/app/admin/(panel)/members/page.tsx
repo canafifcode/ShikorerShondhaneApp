@@ -1,92 +1,154 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/lib/types";
-import { updateMember } from "./actions";
+import { SubmitButton } from "@/components/admin/form";
+import { Badge, PageHeader, inputClass } from "@/components/admin/ui";
+import type { Person, Profile } from "@/lib/types";
+import { memberChangeAllowed, type MemberChange } from "@/lib/permissions";
+import { linkPerson, updateMember } from "./actions";
+import { personLabel } from "../people/person-fields";
 
 export const metadata: Metadata = { title: "Members" };
 
-const STATUS_STYLE: Record<Profile["status"], string> = {
-  pending: "bg-amber-100 text-amber-900",
-  approved: "bg-emerald-100 text-emerald-900",
-  blocked: "bg-red-100 text-red-900",
-};
+const STATUS_COLOR = { pending: "amber", approved: "green", blocked: "red" } as const;
+
+type Brief = Pick<Person, "id" | "full_name" | "nickname" | "birth_date">;
+
+const BUTTONS: {
+  change: MemberChange;
+  label: string;
+  variant: "success" | "danger" | "secondary";
+  confirm?: (name: string) => string;
+}[] = [
+  { change: "approve", label: "Approve", variant: "success" },
+  {
+    change: "block",
+    label: "Block",
+    variant: "danger",
+    confirm: (n) => `Block ${n}? They will lose access to the tree and photos.`,
+  },
+  {
+    change: "make_admin",
+    label: "Make admin",
+    variant: "secondary",
+    confirm: (n) => `Make ${n} an admin? They will be able to manage the tree, events and members.`,
+  },
+  {
+    change: "remove_admin",
+    label: "Remove admin",
+    variant: "secondary",
+    confirm: (n) => `Remove admin access from ${n}?`,
+  },
+];
 
 export default async function MembersPage() {
   const { profile: me } = await requireAdmin();
   const supabase = await createClient();
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("*")
-    .order("status") // pending first (enum order)
-    .order("created_at", { ascending: false })
-    .returns<Profile[]>();
+  const [{ data: profiles }, { data: people }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*")
+      .order("status") // pending first (enum order)
+      .order("created_at", { ascending: false })
+      .returns<Profile[]>(),
+    supabase.from("persons").select("id, full_name, nickname, birth_date").order("full_name").returns<Brief[]>(),
+  ]);
+
+  const linked = new Set(profiles?.map((p) => p.person_id).filter(Boolean));
+  const byId = new Map(people?.map((p) => [p.id, p]));
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold text-slate-900">Members</h1>
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <PageHeader
+        title="Members"
+        description={
+          me.is_super_admin
+            ? "Approve new accounts, manage admins, and link each account to that person's entry in the family tree."
+            : "Approve new accounts and link each account to that person's entry in the family tree. Only the super admin can add, remove or block admins."
+        }
+      />
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-500">
             <tr>
               <th className="px-4 py-3 font-medium">Name</th>
               <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 font-medium">Role</th>
               <th className="px-4 py-3 font-medium">Joined</th>
+              <th className="px-4 py-3 font-medium">In the family tree as</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {profiles?.map((p) => (
-              <tr key={p.id}>
-                <td className="px-4 py-3 font-medium text-slate-900">
-                  {p.full_name || "(no name)"}
-                  {p.id === me.id && <span className="ml-2 text-xs text-slate-400">you</span>}
-                  <p className="text-xs font-normal text-slate-500">{p.email}</p>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[p.status]}`}>
-                    {p.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-slate-600">{p.role}</td>
-                <td className="px-4 py-3 text-slate-600">
-                  {new Date(p.created_at).toLocaleDateString("en-GB")}
-                </td>
-                <td className="px-4 py-3">
-                  <form action={updateMember} className="flex justify-end gap-2">
-                    <input type="hidden" name="id" value={p.id} />
-                    {p.status !== "approved" && <ActionButton change="approve" label="Approve" primary />}
-                    {p.id !== me.id && p.status !== "blocked" && <ActionButton change="block" label="Block" />}
-                    {p.role === "member" && p.status === "approved" && (
-                      <ActionButton change="make_admin" label="Make admin" />
+            {profiles?.map((p) => {
+              const current = p.person_id ? byId.get(p.person_id) : undefined;
+              return (
+                <tr key={p.id} className="align-top">
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-slate-900">
+                      {p.full_name || "(no name)"}
+                      {p.id === me.id && <span className="ml-2 text-xs font-normal text-slate-400">you</span>}
+                    </p>
+                    <p className="text-xs text-slate-500">{p.email}</p>
+                  </td>
+                  <td className="space-x-1 px-4 py-3">
+                    <Badge color={STATUS_COLOR[p.status]}>{p.status}</Badge>
+                    {p.is_super_admin ? (
+                      <Badge color="blue">super admin</Badge>
+                    ) : (
+                      p.role === "admin" && <Badge color="blue">admin</Badge>
                     )}
-                    {p.role === "admin" && p.id !== me.id && (
-                      <ActionButton change="remove_admin" label="Remove admin" />
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                    {new Date(p.created_at).toLocaleDateString("en-GB")}
+                  </td>
+                  <td className="px-4 py-3">
+                    <form action={linkPerson} className="flex gap-2">
+                      <input type="hidden" name="id" value={p.id} />
+                      <select name="person_id" defaultValue={p.person_id ?? ""} className={`${inputClass} min-w-48 py-1`}>
+                        <option value="">Not linked</option>
+                        {people
+                          ?.filter((x) => x.id === p.person_id || !linked.has(x.id))
+                          .map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {personLabel(x)}
+                            </option>
+                          ))}
+                      </select>
+                      <SubmitButton variant="secondary" size="sm">
+                        Save
+                      </SubmitButton>
+                    </form>
+                    {current && (
+                      <Link href={`/admin/people/${current.id}`} className="mt-1 inline-block text-xs text-slate-500 hover:underline">
+                        Open {current.full_name} →
+                      </Link>
                     )}
-                  </form>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="px-4 py-3">
+                    <form action={updateMember} className="flex flex-wrap justify-end gap-2">
+                      <input type="hidden" name="id" value={p.id} />
+                      {BUTTONS.filter((b) => !memberChangeAllowed(me, p, b.change)).map((b) => (
+                        <SubmitButton
+                          key={b.change}
+                          name="change"
+                          value={b.change}
+                          variant={b.variant}
+                          size="sm"
+                          confirm={b.confirm?.(p.full_name || p.email || "this member")}
+                        >
+                          {b.label}
+                        </SubmitButton>
+                      ))}
+                      {p.is_super_admin && <span className="text-xs text-slate-400">Protected</span>}
+                    </form>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     </div>
-  );
-}
-
-function ActionButton({ change, label, primary }: { change: string; label: string; primary?: boolean }) {
-  return (
-    <button
-      name="change"
-      value={change}
-      className={
-        primary
-          ? "rounded-md bg-slate-900 px-3 py-1 text-xs font-medium text-white hover:bg-slate-700"
-          : "rounded-md border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
-      }
-    >
-      {label}
-    </button>
   );
 }

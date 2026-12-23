@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { memberChangeAllowed } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import type { Profile } from "@/lib/types";
 
 const schema = z.object({
   id: z.uuid(),
@@ -21,13 +23,38 @@ export async function updateMember(formData: FormData) {
   const { profile: me } = await requireAdmin();
   const { id, change } = schema.parse(Object.fromEntries(formData));
 
-  // Don't let an admin lock themselves out.
-  if (id === me.id && (change === "block" || change === "remove_admin")) return;
-
   const supabase = await createClient();
+  const { data: target } = await supabase
+    .from("profiles")
+    .select("id, role, status, is_super_admin")
+    .eq("id", id)
+    .single<Pick<Profile, "id" | "role" | "status" | "is_super_admin">>();
+  if (!target) throw new Error("Member not found.");
+
+  const refusal = memberChangeAllowed(me, target, change);
+  if (refusal) throw new Error(refusal);
+
   const { error } = await supabase.from("profiles").update(UPDATES[change]).eq("id", id);
   if (error) throw new Error(error.message);
 
   revalidatePath("/admin/members");
   revalidatePath("/admin");
+}
+
+export async function linkPerson(formData: FormData) {
+  await requireAdmin();
+  const id = z.uuid().parse(formData.get("id"));
+  const raw = formData.get("person_id");
+  const personId = raw ? z.uuid().parse(raw) : null;
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("profiles").update({ person_id: personId }).eq("id", id);
+  if (error) {
+    throw new Error(
+      error.code === "23505" ? "That person is already linked to another account." : error.message,
+    );
+  }
+
+  revalidatePath("/admin/members");
+  if (personId) revalidatePath(`/admin/people/${personId}`);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import type { FormState } from "@/app/(site)/login/actions";
+import type { FormState } from "@/lib/forms";
 
 type Field = {
   name: string;

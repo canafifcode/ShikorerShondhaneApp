@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/auth";
-import type { FormState } from "@/app/(site)/login/actions";
+import type { FormState } from "@/lib/forms";
 
 const schema = z.object({
   email: z.email("Enter a valid email address."),

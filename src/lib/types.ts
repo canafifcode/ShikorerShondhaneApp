@@ -7,6 +7,7 @@ export type Gender = "male" | "female" | "other";
 export type RelationshipType = "parent_of" | "spouse_of";
 export type MediaType = "image" | "video";
 export type MediaStatus = "pending" | "approved" | "rejected";
+export type EventStatus = "upcoming" | "ongoing" | "ended";
 
 export type Profile = {
   id: string;
@@ -15,6 +16,7 @@ export type Profile = {
   phone: string | null;
   role: UserRole;
   status: MemberStatus;
+  is_super_admin: boolean;
   person_id: string | null;
   created_at: string;
 };
@@ -50,6 +52,18 @@ export type FamilyEvent = {
   location: string | null;
   description: string | null;
   cover_path: string | null;
+  status: EventStatus;
+  uploads_open: boolean;
+  started_at: string | null;
+  ended_at: string | null;
+};
+
+export type Branch = {
+  id: string;
+  name: string;
+  name_bn: string | null;
+  description: string | null;
+  root_person_id: string | null;
 };
 
 export type Media = {

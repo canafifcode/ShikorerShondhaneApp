@@ -32,7 +32,15 @@ async function EventList() {
     <ul className="grid gap-4 sm:grid-cols-2">
       {events.map((e) => (
         <li key={e.id} className="rounded-lg border border-stone-200 bg-white p-5">
-          <p className="text-sm font-medium text-emerald-800">{e.year}</p>
+          <p className="flex items-center gap-2 text-sm font-medium text-emerald-800">
+            {e.year}
+            {e.status === "ongoing" && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-900">Happening now</span>
+            )}
+            {e.status === "upcoming" && (
+              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-900">Upcoming</span>
+            )}
+          </p>
           <h2 className="mt-1 text-lg font-semibold">{e.title}</h2>
           {e.location && <p className="mt-1 text-sm text-stone-600">{e.location}</p>}
         </li>

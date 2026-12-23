@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
+import { Logo } from "@/components/logo";
 import { logout } from "./login/actions";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
@@ -8,7 +9,8 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     <>
       <header className="border-b border-stone-200 bg-white">
         <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
-          <Link href="/" className="font-semibold text-emerald-800">
+          <Link href="/" className="flex items-center gap-2 font-semibold text-emerald-800">
+            <Logo size={36} preload />
             Shikorer Shondhane
           </Link>
           <Link href="/events" className="text-sm text-stone-600 hover:text-stone-900">

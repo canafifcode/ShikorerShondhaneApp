@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
+import { Logo } from "@/components/logo";
 import { adminLogin } from "./actions";
 
 export const metadata: Metadata = { title: "Admin login", robots: { index: false } };
@@ -14,6 +15,7 @@ export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login
   return (
     <div className="flex flex-1 items-center justify-center bg-slate-100 px-4">
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+        <Logo size={64} preload className="mb-4" />
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Shikorer Shondhane
         </p>
