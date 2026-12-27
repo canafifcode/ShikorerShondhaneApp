@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { MEDIA_BUCKET } from "@/lib/storage";
+import { PHOTO_SIZES, shrinkPhoto } from "@/lib/shrink-photo";
 import { buttonClass } from "./form";
 
 const MAX_MB = 10;
@@ -33,12 +34,17 @@ export function ImageUpload({
   const [, startTransition] = useTransition();
   const router = useRouter();
 
-  async function upload(file: File) {
+  async function upload(original: File) {
     setError(null);
-    if (!file.type.startsWith("image/")) return setError("Choose an image file.");
-    if (file.size > MAX_MB * 1024 * 1024) return setError(`Images must be under ${MAX_MB} MB.`);
+    if (!original.type.startsWith("image/")) return setError("Choose an image file.");
 
     setBusy(true);
+    // Round photos are people's portraits, shown small; wide ones are event covers.
+    const file = await shrinkPhoto(original, shape === "round" ? PHOTO_SIZES.profile : PHOTO_SIZES.full);
+    if (file.size > MAX_MB * 1024 * 1024) {
+      setBusy(false);
+      return setError(`Images must be under ${MAX_MB} MB.`);
+    }
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `admin/${folder}/${crypto.randomUUID()}.${ext}`;
     const { error: upErr } = await createClient()

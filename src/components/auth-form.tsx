@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { FormState } from "@/lib/forms";
+import { useI18n } from "@/components/i18n";
 
 type Field = {
   name: string;
@@ -20,6 +21,7 @@ type Props = {
 
 export function AuthForm({ action, fields, submitLabel, next, tone = "site" }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
+  const { t } = useI18n();
   const button =
     tone === "admin"
       ? "bg-slate-900 hover:bg-slate-800 focus-visible:outline-slate-900"
@@ -63,7 +65,7 @@ export function AuthForm({ action, fields, submitLabel, next, tone = "site" }: P
         disabled={pending}
         className={`w-full rounded-md px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${button}`}
       >
-        {pending ? "Please wait…" : submitLabel}
+        {pending ? t.common.pleaseWait : submitLabel}
       </button>
     </form>
   );

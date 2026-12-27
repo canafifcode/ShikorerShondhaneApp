@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "./dark-theme.css";
+
+/* `dark:` follows the site's own switch (data-theme on <html>), not just the system setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --font-sans: var(--font-geist-sans);

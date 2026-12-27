@@ -1,14 +1,21 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { signedUrls } from "@/lib/storage";
 import type { FamilyEvent } from "@/lib/types";
+import { EventStatusBadge, eventWhen } from "@/components/memories/event-bits";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Picnics & memories" };
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const { t } = await getI18n();
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Picnics &amp; memories</h1>
+      <h1 className="mb-2 text-2xl font-semibold">{t.events.list.title}</h1>
+      <p className="mb-6 text-stone-600">{t.events.list.intro}</p>
       <Suspense fallback={<EventsSkeleton />}>
         <EventList />
       </Suspense>
@@ -17,34 +24,66 @@ export default function EventsPage() {
 }
 
 async function EventList() {
-  const supabase = await createClient();
+  const [supabase, session, { t, fmt }] = await Promise.all([createClient(), getSession(), getI18n()]);
+  const member = session?.profile.status === "approved";
+
   const { data: events } = await supabase
     .from("events")
     .select("*")
     .order("year", { ascending: false })
+    .order("event_date", { ascending: false, nullsFirst: false })
     .returns<FamilyEvent[]>();
 
   if (!events?.length) {
-    return <p className="text-stone-600">No events yet. An admin can add one from the admin panel.</p>;
+    return <p className="text-stone-600">{t.events.list.none}</p>;
   }
+
+  // Covers and photo counts are for family members only (the storage rules enforce this too).
+  const [covers, { data: approved }] = member
+    ? await Promise.all([
+        signedUrls(supabase, events.map((e) => e.cover_path)),
+        supabase.from("media").select("event_id").eq("status", "approved").returns<{ event_id: string }[]>(),
+      ])
+    : [new Map<string, string>(), { data: [] as { event_id: string }[] }];
+  const counts = new Map<string, number>();
+  approved?.forEach((m) => counts.set(m.event_id, (counts.get(m.event_id) ?? 0) + 1));
 
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
-      {events.map((e) => (
-        <li key={e.id} className="rounded-lg border border-stone-200 bg-white p-5">
-          <p className="flex items-center gap-2 text-sm font-medium text-emerald-800">
-            {e.year}
-            {e.status === "ongoing" && (
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-900">Happening now</span>
-            )}
-            {e.status === "upcoming" && (
-              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs text-sky-900">Upcoming</span>
-            )}
-          </p>
-          <h2 className="mt-1 text-lg font-semibold">{e.title}</h2>
-          {e.location && <p className="mt-1 text-sm text-stone-600">{e.location}</p>}
-        </li>
-      ))}
+      {events.map((e) => {
+        const cover = e.cover_path ? covers.get(e.cover_path) : undefined;
+        const n = counts.get(e.id) ?? 0;
+        return (
+          <li key={e.id}>
+            <Link
+              href={`/events/${encodeURIComponent(e.slug)}`}
+              className="group block h-full overflow-hidden rounded-lg border border-stone-200 bg-white transition hover:border-emerald-300 hover:shadow-md"
+            >
+              {cover ? (
+                // eslint-disable-next-line @next/next/no-img-element -- signed URLs change every request
+                <img src={cover} alt="" className="aspect-[2/1] w-full object-cover" />
+              ) : (
+                <div className="flex aspect-[2/1] w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-amber-50 text-4xl font-semibold text-emerald-800/40">
+                  {fmt.plain(e.year)}
+                </div>
+              )}
+              <div className="p-5">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-emerald-800">
+                  {eventWhen(e, fmt)}
+                  <EventStatusBadge status={e.status} labels={t.events.status} />
+                </p>
+                <h2 className="mt-1 text-lg font-semibold group-hover:text-emerald-900">{e.title}</h2>
+                {e.location && <p className="mt-1 text-sm text-stone-600">{e.location}</p>}
+                {member && (
+                  <p className="mt-3 text-sm text-stone-500">
+                    {n ? t.events.list.shared(n) : t.events.list.noPhotos}
+                  </p>
+                )}
+              </div>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -53,7 +92,7 @@ function EventsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {[0, 1].map((i) => (
-        <div key={i} className="h-28 animate-pulse rounded-lg bg-stone-100" />
+        <div key={i} className="h-64 animate-pulse rounded-lg bg-stone-100" />
       ))}
     </div>
   );

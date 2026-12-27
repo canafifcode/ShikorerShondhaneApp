@@ -2,49 +2,47 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
+import { SignedOutNotice } from "@/components/signed-out-notice";
+import { getI18n } from "@/lib/i18n/server";
 import { login } from "./actions";
 
 export const metadata: Metadata = { title: "Log in" };
 
-const FIELDS = [
-  { name: "email", label: "Email", type: "email", autoComplete: "email" },
-  { name: "password", label: "Password", type: "password", autoComplete: "current-password" },
-];
-
-export default function LoginPage({ searchParams }: PageProps<"/login">) {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { t } = await getI18n();
+  const l = t.auth.login;
+  const fields = [
+    { name: "email", label: l.email, type: "email", autoComplete: "email" },
+    { name: "password", label: l.password, type: "password", autoComplete: "current-password" },
+  ];
   return (
     <div className="mx-auto max-w-sm">
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{l.title}</h1>
       {/* The form works right away; `next` and the error notice come from the URL. */}
-      <Suspense fallback={<AuthForm action={login} submitLabel="Log in" fields={FIELDS} />}>
-        <LoginForm searchParams={searchParams} />
+      <Suspense fallback={<AuthForm action={login} submitLabel={l.submit} fields={fields} />}>
+        <LoginForm searchParams={searchParams} fields={fields} />
       </Suspense>
       <p className="mt-6 text-sm text-stone-600">
-        New here?{" "}
+        {l.newHere}{" "}
         <Link href="/signup" className="font-medium text-emerald-800 hover:underline">
-          Create an account
+          {l.createAccount}
         </Link>
       </p>
     </div>
   );
 }
 
-async function LoginForm({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { next, error } = await searchParams;
+async function LoginForm({
+  searchParams,
+  fields,
+}: Pick<PageProps<"/login">, "searchParams"> & { fields: { name: string; label: string; type: string; autoComplete: string }[] }) {
+  const [{ next, error, reason }, { t }] = await Promise.all([searchParams, getI18n()]);
 
   return (
     <>
-      {error === "link" && (
-        <p className="mb-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          That link has expired or was already used. Log in, or sign up again.
-        </p>
-      )}
-      <AuthForm
-        action={login}
-        submitLabel="Log in"
-        fields={FIELDS}
-        next={typeof next === "string" ? next : undefined}
-      />
+      <SignedOutNotice reason={reason} />
+      {error === "link" && <p className="mb-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">{t.auth.login.linkExpired}</p>}
+      <AuthForm action={login} submitLabel={t.auth.login.submit} fields={fields} next={typeof next === "string" ? next : undefined} />
     </>
   );
 }

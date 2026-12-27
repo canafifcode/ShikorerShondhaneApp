@@ -76,3 +76,48 @@ export type Media = {
   status: MediaStatus;
   created_at: string;
 };
+
+export type JoinChild = { name: string; gender: "male" | "female" | null };
+
+/** What a new member told us at sign-up; kept until an admin approves them (0005_join_requests.sql). */
+export type JoinRequest = {
+  profile_id: string;
+  full_name: string;
+  full_name_bn: string | null;
+  gender: Gender | null;
+  birth_date: string | null;
+  bio: string | null;
+  father_name: string | null;
+  mother_name: string | null;
+  spouse_names: string[];
+  children: JoinChild[];
+  self_person_id: string | null;
+  father_person_id: string | null;
+  mother_person_id: string | null;
+  /** Who has passed away: "father", "mother", "spouse_<i>", "child_<i>" → date of death, or null if unknown. */
+  passed_away: Record<string, string | null>;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A tree entry as join_find_people shows it to someone waiting for approval. */
+export type JoinMatch = {
+  id: string;
+  full_name: string;
+  full_name_bn: string | null;
+  gender: Gender | null;
+  birth_year: number | null;
+  parents: string | null;
+  taken: boolean;
+};
+
+/** An approved photo or video in an event's gallery (event_memories(), 0008_memories.sql). */
+export type Memory = {
+  id: string;
+  type: MediaType;
+  storage_path: string;
+  caption: string | null;
+  created_at: string;
+  shared_by: string | null;
+  total: number;
+};

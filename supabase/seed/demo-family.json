@@ -1,0 +1,79 @@
+{
+  "_about": "Made-up demo family for testing the tree. Generate the SQL with: node scripts/generate-demo-seed.mjs",
+  "branches": [
+    { "key": "rahman", "name": "Abdur Rahman branch", "name_bn": "আব্দুর রহমান শাখা", "root": "abdur_rahman" },
+    { "key": "fatema", "name": "Fatema Begum branch", "name_bn": "ফাতেমা বেগম শাখা", "root": "fatema" },
+    { "key": "jalil", "name": "Abdul Jalil branch", "name_bn": "আব্দুল জলিল শাখা", "root": "abdul_jalil" }
+  ],
+  "persons": [
+    { "key": "karim", "full_name": "Haji Abdul Karim", "full_name_bn": "হাজী আব্দুল করিম", "gender": "male", "birth_date": "1920-03-12", "death_date": "1995-08-02", "bio": "Farmer and village elder. The family's eldest known ancestor." },
+    { "key": "rahima", "full_name": "Rahima Khatun", "full_name_bn": "রহিমা খাতুন", "gender": "female", "birth_date": "1925-01-05", "death_date": "2001-11-20" },
+
+    { "key": "abdur_rahman", "full_name": "Abdur Rahman", "full_name_bn": "আব্দুর রহমান", "gender": "male", "birth_date": "1945-06-01", "death_date": "2015-02-14", "branch": "rahman", "bio": "Headmaster of the village school for 30 years." },
+    { "key": "salma", "full_name": "Salma Begum", "full_name_bn": "সালমা বেগম", "gender": "female", "birth_date": "1950-09-17", "branch": "rahman" },
+    { "key": "fatema", "full_name": "Fatema Begum", "full_name_bn": "ফাতেমা বেগম", "gender": "female", "birth_date": "1948-04-22", "branch": "fatema" },
+    { "key": "mohammad_ali", "full_name": "Mohammad Ali", "full_name_bn": "মোহাম্মদ আলী", "gender": "male", "birth_date": "1943-12-30", "death_date": "2010-07-09", "branch": "fatema" },
+    { "key": "abdul_jalil", "full_name": "Abdul Jalil", "full_name_bn": "আব্দুল জলিল", "nickname": "Jalu", "gender": "male", "birth_date": "1952-02-11", "branch": "jalil", "bio": "Married twice: Parvin Akter (died 1981), then Nasima Akter." },
+    { "key": "parvin", "full_name": "Parvin Akter", "full_name_bn": "পারভীন আক্তার", "gender": "female", "birth_date": "1955-05-03", "death_date": "1981-10-28", "branch": "jalil" },
+    { "key": "nasima", "full_name": "Nasima Akter", "full_name_bn": "নাসিমা আক্তার", "gender": "female", "birth_date": "1958-08-08", "branch": "jalil" },
+    { "key": "rokeya", "full_name": "Rokeya Khatun", "full_name_bn": "রোকেয়া খাতুন", "gender": "female", "birth_date": "1956-11-15", "bio": "Never married. Lives in the family home." },
+
+    { "key": "kamal", "full_name": "Kamal Hossain", "full_name_bn": "কামাল হোসেন", "gender": "male", "birth_date": "1972-01-25", "branch": "rahman" },
+    { "key": "shirin", "full_name": "Shirin Akter", "full_name_bn": "শিরিন আক্তার", "gender": "female", "birth_date": "1976-03-09", "branch": "rahman" },
+    { "key": "jamal", "full_name": "Jamal Uddin", "full_name_bn": "জামাল উদ্দিন", "gender": "male", "birth_date": "1975-07-19", "branch": "rahman" },
+    { "key": "ruma", "full_name": "Ruma Akter", "full_name_bn": "রুমা আক্তার", "gender": "female", "birth_date": "1980-12-01", "branch": "rahman" },
+    { "key": "nazma", "full_name": "Nazma Rahman", "full_name_bn": "নাজমা রহমান", "gender": "female", "birth_date": "1978-10-10", "branch": "rahman" },
+    { "key": "tanvir", "full_name": "Tanvir Ahmed", "full_name_bn": "তানভীর আহমেদ", "gender": "male", "birth_date": "1974-04-04", "branch": "rahman" },
+    { "key": "shafiq", "full_name": "Shafiqul Islam", "full_name_bn": "শফিকুল ইসলাম", "gender": "male", "birth_date": "1970-02-02", "branch": "fatema" },
+    { "key": "laila", "full_name": "Laila Begum", "full_name_bn": "লাইলা বেগম", "gender": "female", "birth_date": "1975-06-06", "branch": "fatema" },
+    { "key": "rina", "full_name": "Rina Ali", "full_name_bn": "রিনা আলী", "gender": "female", "birth_date": "1973-09-21", "branch": "fatema" },
+    { "key": "habib", "full_name": "Habibur Rahman", "full_name_bn": "হাবিবুর রহমান", "gender": "male", "birth_date": "1969-03-13", "branch": "fatema" },
+    { "key": "arif", "full_name": "Arif Jalil", "full_name_bn": "আরিফ জলিল", "gender": "male", "birth_date": "1980-01-14", "branch": "jalil", "bio": "Son of Abdul Jalil and his first wife Parvin." },
+    { "key": "sadia", "full_name": "Sadia Islam", "full_name_bn": "সাদিয়া ইসলাম", "gender": "female", "birth_date": "1986-05-30", "branch": "jalil" },
+    { "key": "mitu", "full_name": "Mitu Jalil", "full_name_bn": "মিতু জলিল", "gender": "female", "birth_date": "1987-08-27", "branch": "jalil", "bio": "Daughter of Abdul Jalil and his second wife Nasima." },
+
+    { "key": "afif", "full_name": "Afif Hossain", "full_name_bn": "আফিফ হোসেন", "gender": "male", "birth_date": "1998-02-18", "branch": "rahman", "bio": "Married his second cousin Tania." },
+    { "key": "tasnim", "full_name": "Tasnim Hossain", "full_name_bn": "তাসনিম হোসেন", "gender": "female", "birth_date": "2001-07-07", "branch": "rahman" },
+    { "key": "rafi", "full_name": "Rafi Uddin", "full_name_bn": "রাফি উদ্দিন", "gender": "male", "birth_date": "2005-11-11", "branch": "rahman" },
+    { "key": "nabila", "full_name": "Nabila Ahmed", "full_name_bn": "নাবিলা আহমেদ", "gender": "female", "birth_date": "2003-03-03", "branch": "rahman" },
+    { "key": "zarif", "full_name": "Zarif Ahmed", "full_name_bn": "জারিফ আহমেদ", "gender": "male", "birth_date": "2008-09-09", "branch": "rahman" },
+    { "key": "sakib", "full_name": "Sakib Islam", "full_name_bn": "সাকিব ইসলাম", "gender": "male", "birth_date": "1996-04-16", "branch": "fatema" },
+    { "key": "mim", "full_name": "Mim Akter", "full_name_bn": "মিম আক্তার", "gender": "female", "birth_date": "1999-12-24", "branch": "fatema" },
+    { "key": "tania", "full_name": "Tania Rahman", "full_name_bn": "তানিয়া রহমান", "gender": "female", "birth_date": "1998-06-12", "branch": "fatema", "bio": "Married her second cousin Afif." },
+    { "key": "ayaan", "full_name": "Ayaan Jalil", "full_name_bn": "আয়ান জলিল", "gender": "male", "birth_date": "2015-10-05", "branch": "jalil" },
+    { "key": "inaya", "full_name": "Inaya Jalil", "full_name_bn": "ইনায়া জলিল", "gender": "female", "birth_date": "2018-01-19", "branch": "jalil" },
+
+    { "key": "rayyan", "full_name": "Rayyan Islam", "full_name_bn": "রাইয়ান ইসলাম", "gender": "male", "birth_date": "2022-05-05", "branch": "fatema" },
+    { "key": "aaraf", "full_name": "Aaraf Hossain", "full_name_bn": "আরাফ হোসেন", "gender": "male", "birth_date": "2024-08-15", "branch": "rahman" }
+  ],
+  "spouses": [
+    ["karim", "rahima"],
+    ["abdur_rahman", "salma"],
+    ["mohammad_ali", "fatema"],
+    ["abdul_jalil", "parvin"],
+    ["abdul_jalil", "nasima"],
+    ["kamal", "shirin"],
+    ["jamal", "ruma"],
+    ["tanvir", "nazma"],
+    ["shafiq", "laila"],
+    ["habib", "rina"],
+    ["arif", "sadia"],
+    ["sakib", "mim"],
+    ["afif", "tania"]
+  ],
+  "children": [
+    { "parents": ["karim", "rahima"], "children": ["abdur_rahman", "fatema", "abdul_jalil", "rokeya"] },
+    { "parents": ["abdur_rahman", "salma"], "children": ["kamal", "jamal", "nazma"] },
+    { "parents": ["mohammad_ali", "fatema"], "children": ["shafiq", "rina"] },
+    { "parents": ["abdul_jalil", "parvin"], "children": ["arif"] },
+    { "parents": ["abdul_jalil", "nasima"], "children": ["mitu"] },
+    { "parents": ["kamal", "shirin"], "children": ["afif", "tasnim"] },
+    { "parents": ["jamal", "ruma"], "children": ["rafi"] },
+    { "parents": ["tanvir", "nazma"], "children": ["nabila", "zarif"] },
+    { "parents": ["shafiq", "laila"], "children": ["sakib"] },
+    { "parents": ["habib", "rina"], "children": ["tania"] },
+    { "parents": ["arif", "sadia"], "children": ["ayaan", "inaya"] },
+    { "parents": ["sakib", "mim"], "children": ["rayyan"] },
+    { "parents": ["afif", "tania"], "children": ["aaraf"] }
+  ]
+}

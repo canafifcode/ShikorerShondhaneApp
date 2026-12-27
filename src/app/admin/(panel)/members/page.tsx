@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/admin/form";
-import { Badge, PageHeader, inputClass } from "@/components/admin/ui";
+import { Badge, PageHeader, buttonClass, inputClass } from "@/components/admin/ui";
 import type { Person, Profile } from "@/lib/types";
+import { formatPhone } from "@/lib/phone";
 import { memberChangeAllowed, type MemberChange } from "@/lib/permissions";
 import { linkPerson, updateMember } from "./actions";
 import { personLabel } from "../people/person-fields";
@@ -45,7 +46,7 @@ const BUTTONS: {
 export default async function MembersPage() {
   const { profile: me } = await requireAdmin();
   const supabase = await createClient();
-  const [{ data: profiles }, { data: people }] = await Promise.all([
+  const [{ data: profiles }, { data: people }, { data: requests }] = await Promise.all([
     supabase
       .from("profiles")
       .select("*")
@@ -53,7 +54,9 @@ export default async function MembersPage() {
       .order("created_at", { ascending: false })
       .returns<Profile[]>(),
     supabase.from("persons").select("id, full_name, nickname, birth_date").order("full_name").returns<Brief[]>(),
+    supabase.from("join_requests").select("profile_id").returns<{ profile_id: string }[]>(),
   ]);
+  const hasRequest = new Set(requests?.map((r) => r.profile_id));
 
   const linked = new Set(profiles?.map((p) => p.person_id).filter(Boolean));
   const byId = new Map(people?.map((p) => [p.id, p]));
@@ -64,8 +67,8 @@ export default async function MembersPage() {
         title="Members"
         description={
           me.is_super_admin
-            ? "Approve new accounts, manage admins, and link each account to that person's entry in the family tree."
-            : "Approve new accounts and link each account to that person's entry in the family tree. Only the super admin can add, remove or block admins."
+            ? "Review new members' join requests to place them in the family tree, manage admins, and link accounts to their tree entries."
+            : "Review new members' join requests to place them in the family tree, and link accounts to their tree entries. Only the super admin can add, remove or block admins."
         }
       />
       <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -90,6 +93,7 @@ export default async function MembersPage() {
                       {p.id === me.id && <span className="ml-2 text-xs font-normal text-slate-400">you</span>}
                     </p>
                     <p className="text-xs text-slate-500">{p.email}</p>
+                    <p className="text-xs text-slate-500">{formatPhone(p.phone) ?? <span className="text-amber-700">No phone number</span>}</p>
                   </td>
                   <td className="space-x-1 px-4 py-3">
                     <Badge color={STATUS_COLOR[p.status]}>{p.status}</Badge>
@@ -126,6 +130,13 @@ export default async function MembersPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
+                    {p.status === "pending" && hasRequest.has(p.id) && (
+                      <div className="mb-2 flex justify-end">
+                        <Link href={`/admin/members/${p.id}`} className={buttonClass("success", "sm")}>
+                          Review and add to tree
+                        </Link>
+                      </div>
+                    )}
                     <form action={updateMember} className="flex flex-wrap justify-end gap-2">
                       <input type="hidden" name="id" value={p.id} />
                       {BUTTONS.filter((b) => !memberChangeAllowed(me, p, b.change)).map((b) => (

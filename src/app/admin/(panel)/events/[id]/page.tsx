@@ -40,6 +40,12 @@ export default async function EventAdminPage({ params }: PageProps<"/admin/event
       </Link>
       <PageHeader title={event.title} description={`${event.year}${event.location ? ` · ${event.location}` : ""}`}>
         <Badge color={status.color}>{status.label}</Badge>
+        <Link
+          href={`/events/${encodeURIComponent(event.slug)}`}
+          className="text-sm font-medium text-slate-600 hover:text-slate-900 hover:underline"
+        >
+          View on the site →
+        </Link>
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-3">

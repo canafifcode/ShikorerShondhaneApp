@@ -1,18 +1,24 @@
 import Image from "next/image";
 
-// Source image is 550×482 (public/logo.webp).
-const RATIO = 482 / 550;
-
-/** The family tree logo. `size` is the rendered width in pixels. */
-export function Logo({ size = 32, preload = false, className = "" }: { size?: number; preload?: boolean; className?: string }) {
+/** The "শেকড় সন্ধানে" logo (public/logo-transparent.webp, square, transparent background). `size` is the rendered width and height in pixels. */
+export function Logo({
+  size = 32,
+  preload = false,
+  className = "",
+}: {
+  size?: number;
+  preload?: boolean;
+  className?: string;
+}) {
   return (
     <Image
-      src="/logo.webp"
+      src="/logo-transparent.webp"
       alt=""
       width={size}
-      height={Math.round(size * RATIO)}
+      height={size}
       preload={preload}
-      className={className}
+      // The logo's brown lettering needs a light backing in dark mode.
+      className={`dark:rounded-full dark:bg-[#f5f5f4] ${className}`}
     />
   );
 }

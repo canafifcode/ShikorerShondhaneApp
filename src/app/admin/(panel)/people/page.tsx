@@ -82,7 +82,7 @@ export default async function PeopleAdminPage({ searchParams }: PageProps<"/admi
       {!people?.length ? (
         <EmptyState>{q || branch ? "No one matches that search." : "No one in the tree yet. Add the first person above."}</EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500">
               <tr>

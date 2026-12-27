@@ -11,8 +11,9 @@ export default async function AdminDashboard() {
     return (filter ? q.eq(...filter) : q).then((r) => r.count ?? 0);
   };
 
-  const [pendingMembers, members, persons, branches, pendingMedia, { data: activeEvents }] = await Promise.all([
+  const [pendingMembers, pendingSuggestions, members, persons, branches, pendingMedia, { data: activeEvents }] = await Promise.all([
     count("profiles", ["status", "pending"]),
+    count("suggestions", ["status", "pending"]),
     count("profiles", ["status", "approved"]),
     count("persons"),
     count("branches"),
@@ -27,6 +28,7 @@ export default async function AdminDashboard() {
 
   const todo = [
     { label: "Members waiting for approval", value: pendingMembers, href: "/admin/members" },
+    { label: "Suggestions from members", value: pendingSuggestions, href: "/admin/suggestions" },
     { label: "Uploads waiting for review", value: pendingMedia, href: "/admin/media" },
   ];
   const stats = [
@@ -39,7 +41,7 @@ export default async function AdminDashboard() {
     <div className="space-y-8">
       <PageHeader title="Dashboard" />
 
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-3">
         {todo.map((c) => (
           <Link
             key={c.label}

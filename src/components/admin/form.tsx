@@ -3,6 +3,9 @@
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/forms";
+import { buttonClass, type ButtonVariant } from "./ui";
+
+export { buttonClass, type ButtonVariant };
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -48,20 +51,6 @@ export function ActionForm({
       </div>
     </form>
   );
-}
-
-const VARIANTS = {
-  primary: "bg-slate-900 text-white hover:bg-slate-700",
-  secondary: "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100",
-  danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
-  success: "bg-emerald-700 text-white hover:bg-emerald-800",
-} as const;
-
-export type ButtonVariant = keyof typeof VARIANTS;
-
-export function buttonClass(variant: ButtonVariant = "primary", size: "sm" | "md" = "md") {
-  const pad = size === "sm" ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm";
-  return `inline-flex items-center justify-center rounded-md font-medium disabled:opacity-60 ${pad} ${VARIANTS[variant]}`;
 }
 
 /** Submit button that disables itself while its form is sending. */

@@ -38,7 +38,7 @@ export default async function EventsAdminPage() {
       {!events?.length ? (
         <EmptyState>No events yet. Create the first one above.</EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-500">
               <tr>

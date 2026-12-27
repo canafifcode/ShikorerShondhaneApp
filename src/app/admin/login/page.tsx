@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
+import { SignedOutNotice } from "@/components/signed-out-notice";
 import { Logo } from "@/components/logo";
 import { adminLogin } from "./actions";
 
@@ -15,7 +16,7 @@ export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login
   return (
     <div className="flex flex-1 items-center justify-center bg-slate-100 px-4">
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Logo size={64} preload className="mb-4" />
+        <Logo size={96} preload className="mb-4" />
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Shikorer Shondhane
         </p>
@@ -31,14 +32,17 @@ export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login
 }
 
 async function AdminLoginForm({ searchParams }: Pick<PageProps<"/admin/login">, "searchParams">) {
-  const { next } = await searchParams;
+  const { next, reason } = await searchParams;
   return (
-    <AuthForm
-      action={adminLogin}
-      tone="admin"
-      submitLabel="Sign in"
-      fields={FIELDS}
-      next={typeof next === "string" ? next : undefined}
-    />
+    <>
+      <SignedOutNotice reason={reason} tone="admin" />
+      <AuthForm
+        action={adminLogin}
+        tone="admin"
+        submitLabel="Sign in"
+        fields={FIELDS}
+        next={typeof next === "string" ? next : undefined}
+      />
+    </>
   );
 }
