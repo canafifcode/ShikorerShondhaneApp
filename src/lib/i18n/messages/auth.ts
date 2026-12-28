@@ -57,6 +57,9 @@ export const auth = messages({
       daughter: "Daughter",
       passedAway: "Passed away",
       diedOn: "Died on (if known)",
+      photo: "Your photo (optional)",
+      photoHint:
+        "A clear photo of your face helps the family recognise you in the tree. You can also add or change it later on your account page.",
       thanks:
         "Thank you! Check your email to confirm your account, then log in. You can find your parents in the family tree from your account page while a family admin reviews your request.",
     },
@@ -141,6 +144,9 @@ export const auth = messages({
       daughter: "মেয়ে",
       passedAway: "মৃত",
       diedOn: "মৃত্যুর তারিখ (জানা থাকলে)",
+      photo: "আপনার ছবি (ঐচ্ছিক)",
+      photoHint:
+        "আপনার মুখের একটি স্পষ্ট ছবি থাকলে পরিবারের সবাই বংশবৃক্ষে আপনাকে চিনতে পারবে। পরে অ্যাকাউন্ট পাতা থেকেও ছবি যোগ করতে বা বদলাতে পারবেন।",
       thanks:
         "ধন্যবাদ! অ্যাকাউন্ট নিশ্চিত করতে আপনার ইমেইল দেখুন, তারপর লগ ইন করুন। পরিবারের অ্যাডমিন আপনার অনুরোধ দেখার সময় আপনি অ্যাকাউন্ট পাতা থেকে বংশবৃক্ষে আপনার বাবা-মাকে খুঁজে দিতে পারবেন।",
     },

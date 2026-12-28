@@ -26,6 +26,7 @@ const request = (over: Partial<JoinRequest>): JoinRequest => ({
   father_person_id: null,
   mother_person_id: null,
   passed_away: {},
+  photo_path: null,
   created_at: "",
   updated_at: "",
   ...over,

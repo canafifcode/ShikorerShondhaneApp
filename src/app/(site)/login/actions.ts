@@ -67,7 +67,8 @@ const signupSchema = (e: Errors) => {
 
 /** The form's values, so it can show them again after an error. */
 export type SignupValues = Partial<Record<string, string | string[]>>;
-export type SignupState = FormState & { values?: SignupValues };
+/** `signedIn`: the account is made and signed in; the form sends the photo, if any, then opens the account page. */
+export type SignupState = FormState & { values?: SignupValues; signedIn?: boolean };
 
 export async function signup(_: SignupState, formData: FormData): Promise<SignupState> {
   const text = (k: string) => String(formData.get(k) ?? "");
@@ -150,10 +151,11 @@ export async function signup(_: SignupState, formData: FormData): Promise<Signup
   }
 
   // With "Confirm email" off in Supabase (the family's choice), sign-up signs the person in
-  // straight away: take them to their account page, where they wait for an admin and can
-  // place themselves in the tree. If confirmation is ever turned back on there is no session
-  // yet, so tell them to check their email instead.
-  if (data.session) redirect("/account");
+  // straight away. The form then uploads their photo, if they chose one, straight from the
+  // browser (too big for a server action) and opens their account page, where they wait for
+  // an admin. If confirmation is ever turned back on there is no session yet, so tell them
+  // to check their email instead.
+  if (data.session) return { signedIn: true };
   return { message: t.auth.signup.thanks };
 }
 

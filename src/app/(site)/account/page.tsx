@@ -5,8 +5,10 @@ import { requireUser } from "@/lib/auth";
 import { ApprovalNotice } from "@/components/approval-notice";
 import { PlaceInTree } from "@/components/place-in-tree";
 import { PhoneForm } from "@/components/phone-form";
+import { OwnPhotoEditor } from "@/components/profile-photo";
+import { signedUrls } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
-import type { JoinMatch, JoinRequest } from "@/lib/types";
+import type { JoinMatch, JoinRequest, Profile } from "@/lib/types";
 import { summarize, type Suggestion } from "@/lib/suggestions";
 import { withdrawSuggestion } from "../people/[id]/suggest/actions";
 import { getI18n } from "@/lib/i18n/server";
@@ -41,8 +43,35 @@ async function AccountDetails() {
         <Row label={a.linked} value={profile.person_id ? a.yes : a.notYet} />
       </dl>
       {profile.status === "pending" && <JoinRequestDetails userId={user.id} t={t} fmt={fmt} />}
+      {profile.status === "approved" && <MyPhoto profile={profile} t={t} />}
       {profile.status === "approved" && <MySuggestions userId={user.id} t={t} />}
     </>
+  );
+}
+
+/** An approved member's own photo: on their tree entry if linked, otherwise kept on the account until they are. */
+async function MyPhoto({ profile, t }: { profile: Profile; t: Messages }) {
+  const supabase = await createClient();
+  let path = profile.photo_path;
+  if (profile.person_id) {
+    const { data } = await supabase
+      .from("persons")
+      .select("photo_path")
+      .eq("id", profile.person_id)
+      .maybeSingle<{ photo_path: string | null }>();
+    path = data?.photo_path ?? null;
+  }
+  const url = path ? ((await signedUrls(supabase, [path])).get(path) ?? null) : null;
+  const p = t.account.photo;
+
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="text-lg font-semibold">{p.title}</h2>
+        <p className="mt-1 text-sm text-stone-600">{profile.person_id ? p.linkedIntro : p.unlinkedIntro}</p>
+      </div>
+      <OwnPhotoEditor key={path ?? "none"} userId={profile.id} currentUrl={url} folder="profile" />
+    </section>
   );
 }
 
@@ -58,6 +87,7 @@ async function JoinRequestDetails({ userId, t, fmt }: { userId: string; t: Messa
     .maybeSingle<JoinRequest>();
   if (!request) return null;
 
+  const photoUrl = request.photo_path ? ((await signedUrls(supabase, [request.photo_path])).get(request.photo_path) ?? null) : null;
   const ids = [request.self_person_id, request.father_person_id, request.mother_person_id].filter((x) => x !== null);
   const { data: chosen } = ids.length ? await supabase.rpc("join_find_people", { ids }) : { data: [] };
   const byId = new Map(((chosen ?? []) as JoinMatch[]).map((m) => [m.id, m]));
@@ -72,6 +102,14 @@ async function JoinRequestDetails({ userId, t, fmt }: { userId: string; t: Messa
 
   return (
     <>
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold">{t.account.photo.title}</h2>
+          <p className="mt-1 text-sm text-stone-600">{t.account.photo.intro}</p>
+        </div>
+        <OwnPhotoEditor key={request.photo_path ?? "none"} userId={userId} currentUrl={photoUrl} folder="join" />
+      </section>
+
       <section className="space-y-3">
         <div>
           <h2 className="text-lg font-semibold">{pl.title}</h2>

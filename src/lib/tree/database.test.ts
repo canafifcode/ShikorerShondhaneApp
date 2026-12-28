@@ -19,6 +19,8 @@ const MIGRATIONS = [
   "0006_passed_away_and_suggestions.sql",
   "0007_phone_and_privacy.sql",
   "0008_memories.sql",
+  "0009_join_photo.sql",
+  "0010_member_photo.sql",
 ].map((f) => sql(`supabase/migrations/${f}`));
 
 const SUPABASE_STANDINS = `
@@ -1213,5 +1215,157 @@ describe("picnic memories", () => {
       ),
     );
     expect(others.rows).toEqual([]);
+  });
+});
+
+describe("photo at sign-up", () => {
+  let nadia: string;
+  let sumi: string;
+  let member: string;
+  let blocked: string;
+  let admin: string;
+
+  const putFile = (uid: string, name: string) =>
+    asWebsite(uid, () =>
+      db.query("insert into storage.objects (bucket_id, name) values ('media', $1)", [name]),
+    );
+  const setPhoto = (uid: string, profile: string, path: string | null) =>
+    asWebsite(uid, () =>
+      db.query("update join_requests set photo_path = $1 where profile_id = $2 returning profile_id", [path, profile]),
+    );
+  const JOIN = { full_name: "Someone New", father_name: "A Father", mother_name: "A Mother" };
+
+  beforeAll(async () => {
+    await signInAs(null);
+    nadia = await newUser("photo-nadia@example.com", JOIN);
+    sumi = await newUser("photo-sumi@example.com", JOIN);
+    member = await newUser("photo-member@example.com");
+    blocked = await newUser("photo-blocked@example.com", JOIN);
+    admin = await newUser("photo-admin@example.com");
+    await db.query("update profiles set status = 'approved' where id = $1", [member]);
+    await db.query("update profiles set status = 'blocked' where id = $1", [blocked]);
+    await db.query("update profiles set role = 'admin', status = 'approved' where id = $1", [admin]);
+  });
+
+  it("lets someone waiting for approval put a photo in their own join folder and use it", async () => {
+    await putFile(nadia, `${nadia}/join/me.webp`);
+    expect((await setPhoto(nadia, nadia, `${nadia}/join/me.webp`)).rows).toHaveLength(1);
+    expect(
+      await count(`select count(*) as n from join_requests where photo_path = '${nadia}/join/me.webp'`),
+    ).toBe(1);
+    // Admins can see it, to decide whether to use it.
+    expect(
+      (await asWebsite(admin, () => db.query("select name from storage.objects where name = $1", [`${nadia}/join/me.webp`]))).rows,
+    ).toHaveLength(1);
+  });
+
+  it("refuses join photos in someone else's folder, deeper folders, or from other accounts", async () => {
+    await expect(putFile(nadia, `${sumi}/join/x.webp`)).rejects.toThrow(/row-level security/);
+    await expect(putFile(nadia, `${nadia}/join/deep/x.webp`)).rejects.toThrow(/row-level security/);
+    await expect(putFile(nadia, `${nadia}/x.webp`)).rejects.toThrow(/row-level security/);
+    await expect(putFile(member, `${member}/join/x.webp`)).rejects.toThrow(/row-level security/);
+    await expect(putFile(blocked, `${blocked}/join/x.webp`)).rejects.toThrow(/row-level security/);
+    // Waiting accounts still can't use the members' folders.
+    await expect(putFile(nadia, `${nadia}/suggestions/x.webp`)).rejects.toThrow(/row-level security/);
+  });
+
+  it("keeps at most 3 join photos per account", async () => {
+    await putFile(sumi, `${sumi}/join/1.webp`);
+    await putFile(sumi, `${sumi}/join/2.webp`);
+    await putFile(sumi, `${sumi}/join/3.webp`);
+    await expect(putFile(sumi, `${sumi}/join/4.webp`)).rejects.toThrow(/row-level security/);
+    await asWebsite(sumi, () => db.query("delete from storage.objects where name = $1", [`${sumi}/join/1.webp`]));
+    await putFile(sumi, `${sumi}/join/4.webp`);
+  });
+
+  it("only points a request at a photo in that member's own join folder", async () => {
+    await expect(setPhoto(nadia, nadia, `${sumi}/join/2.webp`)).rejects.toThrow(/join_requests_photo_own_folder/);
+    await expect(setPhoto(nadia, nadia, `admin/people/x.webp`)).rejects.toThrow(/join_requests_photo_own_folder/);
+    // Nobody changes another member's request.
+    expect((await setPhoto(nadia, sumi, `${sumi}/join/2.webp`)).rows).toHaveLength(0);
+    expect((await setPhoto(nadia, nadia, null)).rows).toHaveLength(1);
+  });
+});
+
+describe("members' own photos", () => {
+  let linked: string;
+  let unlinked: string;
+  let other: string;
+  let waiting: string;
+  let admin: string;
+  let me: string;
+  let later: string;
+
+  const putFile = (uid: string, name: string) =>
+    asWebsite(uid, () => db.query("insert into storage.objects (bucket_id, name) values ('media', $1)", [name]));
+  const setMyPhoto = async (uid: string, path: string | null) =>
+    (await asWebsite(uid, () => db.query<{ old: string | null }>("select set_my_photo($1) as old", [path]))).rows[0].old;
+  const photoOf = async (person: string) =>
+    (await db.query<{ photo_path: string | null }>("select photo_path from persons where id = $1", [person])).rows[0].photo_path;
+  const canSee = async (uid: string, name: string) =>
+    (await asWebsite(uid, () => db.query("select name from storage.objects where name = $1", [name]))).rows.length === 1;
+
+  beforeAll(async () => {
+    await signInAs(null);
+    linked = await newUser("own-photo-linked@example.com");
+    unlinked = await newUser("own-photo-unlinked@example.com");
+    other = await newUser("own-photo-other@example.com");
+    waiting = await newUser("own-photo-waiting@example.com");
+    admin = await newUser("own-photo-admin@example.com");
+    me = (await db.query<{ id: string }>("insert into persons (full_name, photo_path) values ('Linked Member', 'admin/people/old.webp') returning id")).rows[0].id;
+    later = (await db.query<{ id: string }>("insert into persons (full_name) values ('Unlinked Member') returning id")).rows[0].id;
+    await db.query("update profiles set status = 'approved' where id = any($1)", [[linked, unlinked, other]]);
+    await db.query("update profiles set person_id = $1 where id = $2", [me, linked]);
+    await db.query("update profiles set role = 'admin', status = 'approved' where id = $1", [admin]);
+  });
+
+  it("puts a linked member's photo straight onto their tree entry, and others can see it", async () => {
+    await putFile(linked, `${linked}/profile/a.webp`);
+    expect(await setMyPhoto(linked, `${linked}/profile/a.webp`)).toBe("admin/people/old.webp");
+    expect(await photoOf(me)).toBe(`${linked}/profile/a.webp`);
+    expect(await canSee(other, `${linked}/profile/a.webp`)).toBe(true);
+    expect(await canSee(waiting, `${linked}/profile/a.webp`)).toBe(false);
+  });
+
+  it("keeps an unlinked member's photo on their account until an admin links them", async () => {
+    await putFile(unlinked, `${unlinked}/profile/b.webp`);
+    expect(await setMyPhoto(unlinked, `${unlinked}/profile/b.webp`)).toBeNull();
+    expect(await canSee(other, `${unlinked}/profile/b.webp`)).toBe(false);
+
+    await asWebsite(admin, () => db.query("update profiles set person_id = $1 where id = $2", [later, unlinked]));
+    expect(await photoOf(later)).toBe(`${unlinked}/profile/b.webp`);
+    expect(
+      (await db.query<{ photo_path: string | null }>("select photo_path from profiles where id = $1", [unlinked])).rows[0].photo_path,
+    ).toBeNull();
+    expect(await canSee(other, `${unlinked}/profile/b.webp`)).toBe(true);
+  });
+
+  it("refuses photos that aren't the member's own upload, and members who aren't approved", async () => {
+    await expect(setMyPhoto(linked, `${other}/profile/x.webp`)).rejects.toThrow(/own folder/);
+    await expect(setMyPhoto(linked, `${linked}/profile/missing.webp`)).rejects.toThrow(/not been uploaded/);
+    await expect(setMyPhoto(waiting, null)).rejects.toThrow(/approved members/);
+    await expect(putFile(waiting, `${waiting}/profile/x.webp`)).rejects.toThrow(/row-level security/);
+    // Nor can a member point their profile at someone else's file directly.
+    await expect(
+      asWebsite(other, () => db.query("update profiles set photo_path = $1 where id = $2", [`${linked}/profile/a.webp`, other])),
+    ).rejects.toThrow(/profiles_photo_own_folder/);
+  });
+
+  it("stops members deleting the photo in use, but not the one it replaced", async () => {
+    await putFile(linked, `${linked}/profile/c.webp`);
+    expect(await setMyPhoto(linked, `${linked}/profile/c.webp`)).toBe(`${linked}/profile/a.webp`);
+    const removed = await asWebsite(linked, () =>
+      db.query("delete from storage.objects where name = any($1) returning name", [[`${linked}/profile/a.webp`, `${linked}/profile/c.webp`]]),
+    );
+    expect(removed.rows).toEqual([{ name: `${linked}/profile/a.webp` }]);
+  });
+
+  it("keeps at most 3 files in a member's profile folder, and lets them remove their photo", async () => {
+    await putFile(other, `${other}/profile/1.webp`);
+    await putFile(other, `${other}/profile/2.webp`);
+    await putFile(other, `${other}/profile/3.webp`);
+    await expect(putFile(other, `${other}/profile/4.webp`)).rejects.toThrow(/row-level security/);
+    expect(await setMyPhoto(linked, null)).toBe(`${linked}/profile/c.webp`);
+    expect(await photoOf(me)).toBeNull();
   });
 });

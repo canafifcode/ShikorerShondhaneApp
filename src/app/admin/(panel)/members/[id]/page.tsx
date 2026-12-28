@@ -8,6 +8,7 @@ import { buildFamily, type Family, type TreeLink, type TreePerson } from "@/lib/
 import { passedAwayNote, similarPeople, suggestPlan, type Choice } from "@/lib/join-plan";
 import type { JoinRequest, Profile } from "@/lib/types";
 import { formatPhone } from "@/lib/phone";
+import { signedUrls } from "@/lib/storage";
 import { approveIntoTree } from "./actions";
 
 export const metadata: Metadata = { title: "Review join request" };
@@ -42,6 +43,7 @@ export default async function JoinReviewPage({ params }: PageProps<"/admin/membe
     );
   }
 
+  const photoUrl = request.photo_path ? ((await signedUrls(supabase, [request.photo_path])).get(request.photo_path) ?? null) : null;
   const family = buildFamily(people ?? [], links ?? []);
   const linked = new Set((accounts ?? []).map((a) => a.person_id));
   const plan = suggestPlan(request, family, linked);
@@ -61,6 +63,10 @@ export default async function JoinReviewPage({ params }: PageProps<"/admin/membe
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <Card title="What they told us">
+          {photoUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- a signed URL
+            <img src={photoUrl} alt={`Photo sent by ${request.full_name}`} className="mb-4 h-28 w-28 rounded-full border border-slate-200 object-cover" />
+          )}
           <dl className="space-y-3 text-sm">
             <Item label="Account" value={profile.email ?? "—"} />
             <Item label="Phone" value={formatPhone(profile.phone) ?? "—"} />
@@ -91,6 +97,15 @@ export default async function JoinReviewPage({ params }: PageProps<"/admin/membe
         <Card title="Place them in the tree">
           <ActionForm action={approveIntoTree} submitLabel="Approve and add to the tree" className="space-y-5">
             <input type="hidden" name="id" value={id} />
+            {request.photo_path && (
+              <label className="flex items-start gap-2 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
+                <input type="checkbox" name="use_photo" defaultChecked className="mt-0.5" />
+                <span>
+                  Use the photo they sent for {request.full_name} in the tree.
+                  <span className="block text-xs text-slate-500">If the tree entry chosen below already has a photo, this replaces it.</span>
+                </span>
+              </label>
+            )}
 
             <Slot
               name="self"

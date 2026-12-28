@@ -18,6 +18,8 @@ export type Profile = {
   status: MemberStatus;
   is_super_admin: boolean;
   person_id: string | null;
+  /** The member's own photo while their account isn't linked to the tree yet (0010_member_photo.sql). */
+  photo_path: string | null;
   created_at: string;
 };
 
@@ -96,6 +98,8 @@ export type JoinRequest = {
   mother_person_id: string | null;
   /** Who has passed away: "father", "mother", "spouse_<i>", "child_<i>" → date of death, or null if unknown. */
   passed_away: Record<string, string | null>;
+  /** A photo they sent, in their own folder: <user_id>/join/<file> (0009_join_photo.sql). */
+  photo_path: string | null;
   created_at: string;
   updated_at: string;
 };

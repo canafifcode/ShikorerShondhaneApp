@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { SignupState, SignupValues } from "@/app/(site)/login/actions";
 import { useI18n } from "@/components/i18n";
+import { PhotoChooser, prepareProfilePhoto, uploadJoinPhoto } from "@/components/profile-photo";
 
 type Action = (state: SignupState, formData: FormData) => Promise<SignupState>;
 
@@ -13,6 +15,28 @@ const input =
 export function SignupForm({ action }: { action: Action }) {
   const [state, formAction, pending] = useActionState(action, {});
   const { t } = useI18n();
+  const router = useRouter();
+  // The photo is kept here, outside the form, so it survives a failed try (the form is redrawn).
+  const photo = usePhoto();
+  const sent = useRef(false);
+
+  // Once the account is made: send the photo, if any, then go to the account page.
+  useEffect(() => {
+    if (!state.signedIn || sent.current) return;
+    sent.current = true;
+    (async () => {
+      const problem = photo.file ? await uploadJoinPhoto(photo.file, "failed") : null;
+      router.replace(problem ? "/account?photo=failed" : "/account");
+    })();
+  }, [state.signedIn, photo.file, router]);
+
+  if (state.signedIn) {
+    return (
+      <p role="status" className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-900">
+        {photo.file ? t.common.photo.uploading : t.common.pleaseWait}
+      </p>
+    );
+  }
 
   if (state.message) {
     return (
@@ -32,7 +56,7 @@ export function SignupForm({ action }: { action: Action }) {
       action={formAction}
       className="space-y-8"
     >
-      <Fields values={state.values ?? {}} />
+      <Fields values={state.values ?? {}} photo={photo} />
 
       {state.error && (
         <p
@@ -45,7 +69,7 @@ export function SignupForm({ action }: { action: Action }) {
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || photo.preparing}
         className="w-full rounded-md bg-emerald-700 px-4 py-2.5 font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-60"
       >
         {pending ? t.common.pleaseWait : t.auth.signup.submit}
@@ -54,7 +78,41 @@ export function SignupForm({ action }: { action: Action }) {
   );
 }
 
-function Fields({ values }: { values: SignupValues }) {
+/** The chosen photo (already shrunk), its preview, and what's wrong with it, if anything. */
+function usePhoto() {
+  const { t } = useI18n();
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+
+  useEffect(() => () => {
+    if (preview) URL.revokeObjectURL(preview);
+  }, [preview]);
+
+  return {
+    file,
+    preview,
+    error,
+    preparing,
+    async pick(original: File) {
+      setError(null);
+      setPreparing(true);
+      const ready = await prepareProfilePhoto(original, t.common.photo);
+      setPreparing(false);
+      if ("error" in ready) return setError(ready.error);
+      setFile(ready.file);
+      setPreview(URL.createObjectURL(ready.file));
+    },
+    remove() {
+      setFile(null);
+      setPreview(null);
+      setError(null);
+    },
+  };
+}
+
+function Fields({ values, photo }: { values: SignupValues; photo: ReturnType<typeof usePhoto> }) {
   const one = (k: string) =>
     typeof values[k] === "string" ? (values[k] as string) : "";
   const many = (k: string) =>
@@ -111,6 +169,19 @@ function Fields({ values }: { values: SignupValues }) {
           label={s.nameBn}
           defaultValue={one("full_name_bn")}
         />
+        <div>
+          <p className="mb-2 block text-sm font-medium text-stone-700">{s.photo}</p>
+          <PhotoChooser
+            previewUrl={photo.preview}
+            onPick={photo.pick}
+            onRemove={photo.remove}
+            busy={photo.preparing}
+            status={photo.preparing ? t.common.photo.preparing : null}
+            error={photo.error}
+            label={s.photo}
+          />
+          <p className="mt-2 text-xs text-stone-500">{s.photoHint}</p>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset>
             <legend className="mb-1 block text-sm font-medium text-stone-700">

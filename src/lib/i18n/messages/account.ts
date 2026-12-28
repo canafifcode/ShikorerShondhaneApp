@@ -27,6 +27,19 @@ export const account = messages({
       saved: "Saved.",
       saveFailed: "Couldn't save your phone number. Please try again.",
     },
+    photo: {
+      title: "Your photo",
+      intro:
+        "Optional. When an admin adds you to the family tree, this photo goes with you.",
+      linkedIntro:
+        "Shown with your entry in the family tree. Choose a clear photo of your face.",
+      unlinkedIntro:
+        "Kept with your account for now. It appears in the family tree as soon as an admin links your account to your place in it.",
+      none: "No photo yet.",
+      failed: "Couldn't save your photo. Please try again.",
+      signupFailed:
+        "Your account was made, but your photo didn't upload. You can add it here.",
+    },
     place: {
       title: "Find your place in the family tree",
       intro:
@@ -104,6 +117,19 @@ export const account = messages({
       private: "শুধু আপনি এবং পরিবারের অ্যাডমিনরা এটি দেখতে পাবেন।",
       saved: "সংরক্ষিত হয়েছে।",
       saveFailed: "ফোন নম্বর সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+    },
+    photo: {
+      title: "আপনার ছবি",
+      intro:
+        "ঐচ্ছিক। অ্যাডমিন আপনাকে বংশবৃক্ষে যোগ করলে এই ছবিটিও সাথে যাবে।",
+      linkedIntro:
+        "বংশবৃক্ষে আপনার নামের সাথে দেখা যাবে। আপনার মুখের একটি স্পষ্ট ছবি বেছে নিন।",
+      unlinkedIntro:
+        "আপাতত আপনার অ্যাকাউন্টে রাখা থাকবে। অ্যাডমিন আপনার অ্যাকাউন্টকে বংশবৃক্ষে আপনার জায়গার সাথে যুক্ত করলেই ছবিটি সেখানে দেখা যাবে।",
+      none: "এখনও কোনো ছবি নেই।",
+      failed: "আপনার ছবি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+      signupFailed:
+        "আপনার অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ছবিটি আপলোড হয়নি। এখানে ছবি যোগ করতে পারেন।",
     },
     place: {
       title: "বংশবৃক্ষে আপনার জায়গা খুঁজুন",

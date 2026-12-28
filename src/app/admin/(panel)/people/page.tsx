@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/admin/form";
+import { PhotoField } from "@/components/admin/photo-field";
 import { Badge, Card, EmptyState, PageHeader, inputClass } from "@/components/admin/ui";
 import type { Branch, Person } from "@/lib/types";
 import { createPerson } from "./actions";
@@ -50,12 +51,14 @@ export default async function PeopleAdminPage({ searchParams }: PageProps<"/admi
         <details>
           <summary className="cursor-pointer font-semibold text-slate-900">Add a person</summary>
           <p className="mt-2 text-sm text-slate-600">
-            To add someone as a relative of a person already in the tree, open that person and use
+            The easiest way to add relatives is the <Link href="/admin/tree" className="underline">Tree builder</Link>:
+            drag a new person next to someone already in the tree. You can also open a person and use
             &ldquo;Add a new relative&rdquo;.
           </p>
           <div className="mt-4">
             <ActionForm action={createPerson} submitLabel="Add person">
               <PersonFields branches={branches ?? []} />
+              <PhotoField />
             </ActionForm>
           </div>
         </details>

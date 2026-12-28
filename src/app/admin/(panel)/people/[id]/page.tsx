@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { signedUrls } from "@/lib/storage";
 import { ActionForm, SubmitButton } from "@/components/admin/form";
 import { ImageUpload } from "@/components/admin/image-upload";
+import { PhotoField } from "@/components/admin/photo-field";
 import { Card, Field, PageHeader, inputClass } from "@/components/admin/ui";
 import type { Branch, Person, Relationship } from "@/lib/types";
 import {
@@ -111,6 +112,7 @@ export default async function PersonAdminPage({ params }: PageProps<"/admin/peop
                   <input name="birth_date" type="date" className={inputClass} />
                 </Field>
               </div>
+              <PhotoField />
               <p className="text-xs text-slate-500">They join the same branch. You can add more details on their own page.</p>
             </ActionForm>
           </Card>

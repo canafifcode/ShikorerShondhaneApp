@@ -38,6 +38,15 @@ export const common = messages({
         `For your security, sessions end after ${days} days. Please log in again.`,
     },
     gender: { male: "Male", female: "Female" },
+    photo: {
+      choose: "Choose a photo",
+      change: "Change photo",
+      preparing: "Preparing the photo…",
+      uploading: "Uploading your photo…",
+      chooseImage: "Choose a photo (an image file).",
+      tooBig: (mb: number) => `That photo is too large. Choose one under ${mb} MB.`,
+      yours: "Your photo",
+    },
   },
   bn: {
     siteName: "শেকড় সন্ধানে",
@@ -75,5 +84,14 @@ export const common = messages({
         `আপনার নিরাপত্তার জন্য ${days.toLocaleString("bn-BD")} দিন পর সেশন শেষ হয়ে যায়। অনুগ্রহ করে আবার লগ ইন করুন।`,
     },
     gender: { male: "পুরুষ", female: "মহিলা" },
+    photo: {
+      choose: "ছবি বেছে নিন",
+      change: "ছবি বদলান",
+      preparing: "ছবি প্রস্তুত হচ্ছে…",
+      uploading: "আপনার ছবি আপলোড হচ্ছে…",
+      chooseImage: "একটি ছবি (ইমেজ ফাইল) বেছে নিন।",
+      tooBig: (mb: number) => `ছবিটি অনেক বড়। ${mb.toLocaleString("bn-BD")} MB-এর কম একটি ছবি বেছে নিন।`,
+      yours: "আপনার ছবি",
+    },
   },
 });

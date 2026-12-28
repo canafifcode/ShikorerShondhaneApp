@@ -7,7 +7,7 @@ Family website: family tree (ancestors, descendants, branches), yearly picnic ev
 ## Setup
 
 1. **Create a Supabase project** at <https://supabase.com>.
-2. **Run the schema:** open *SQL Editor* in the Supabase dashboard and run each file in [supabase/migrations/](supabase/migrations/) in order (`0001_init.sql`, `0002_grants.sql`, `0003_event_lifecycle.sql`, `0004_super_admin.sql`, `0005_join_requests.sql`, `0006_passed_away_and_suggestions.sql`, `0007_phone_and_privacy.sql`, `0008_memories.sql`).
+2. **Run the schema:** open *SQL Editor* in the Supabase dashboard and run each file in [supabase/migrations/](supabase/migrations/) in order (`0001_init.sql`, `0002_grants.sql`, `0003_event_lifecycle.sql`, `0004_super_admin.sql`, `0005_join_requests.sql`, `0006_passed_away_and_suggestions.sql`, `0007_phone_and_privacy.sql`, `0008_memories.sql`, `0009_join_photo.sql`, `0010_member_photo.sql`).
 3. **Set environment variables:** copy `.env.example` to `.env.local` and fill in the project URL and publishable key from *Project Settings → API Keys*.
 4. **Set the auth redirect URL:** in *Authentication → URL Configuration*, set *Site URL* to `http://localhost:3000` (your real domain in production) and add `http://localhost:3000/auth/confirm` to *Redirect URLs*.
    **Turn off email confirmation:** in *Authentication → Sign In / Providers → Email*, switch off **Confirm email** and save. New members are then signed in as soon as they sign up and go straight to their account page to wait for approval. (Every account still needs an admin's approval before it can see anything, so the email check isn't what keeps strangers out.)
@@ -37,12 +37,20 @@ Admins use a separate login (`/admin/login`) and panel (`/admin`). Both sides sh
 
 ## Joining
 
-1. **Sign-up** asks for email and password, full name (and Bangla name), gender, date of birth, an About section, father's and mother's names, and the names of any wife or husband and children. Each relative has a *Passed away* tick box with an optional date of death; approval records it. The database keeps these as a *join request* (`join_requests`), and the account starts as pending. No email confirmation is needed: the new member is signed in straight away and taken to their account page.
+1. **Sign-up** asks for email and password, full name (and Bangla name), gender, date of birth, an About section, father's and mother's names, and the names of any wife or husband and children. Each relative has a *Passed away* tick box with an optional date of death; approval records it. The database keeps these as a *join request* (`join_requests`), and the account starts as pending. No email confirmation is needed: the new member is signed in straight away and taken to their account page. They can also add a **photo of themselves** (optional), at sign-up or later on their account page; it is shrunk in the browser and kept in their own folder (`<user_id>/join/`, at most 3 files) until an admin decides.
 2. **While waiting**, the member's account page lets them search the tree by name and say who their father and mother are, or which entry is them if someone already added them. Pending accounts can't read the tree, so this search (`join_find_people`) shows only names, birth years and parents' names, at most 8 at a time, for signed-in accounts that aren't blocked.
 3. **An admin reviews** the request from *Members → Review and add to tree*. For each person named, the admin chooses: add as a new person, leave out, or an existing tree entry. The member's own picks and exact name matches are already selected. For children, the admin also chooses which spouse is the other parent.
-4. **Approve and add to the tree** runs `approve_join_request`. It adds the new people and links, approves the account and links it to the member's entry, all in one transaction, so if anything fails nothing changes. An existing entry chosen for the member only has its empty fields filled in.
+4. **Approve and add to the tree** runs `approve_join_request`. If the member sent a photo and *Use the photo they sent* is ticked (it is by default), the photo is copied in with the tree's photos and set on their entry, replacing any photo it had; the member's own copy is then removed. It adds the new people and links, approves the account and links it to the member's entry, all in one transaction, so if anything fails nothing changes. An existing entry chosen for the member only has its empty fields filled in.
 
 Accounts made before this, or approved with the plain *Approve* button, are linked to the tree by hand as before.
+
+**Members' own photos.** Every member can add, change or remove their photo on their account page:
+
+- *Waiting for approval:* the photo goes with their join request (see step 4 above).
+- *Approved and linked to the tree:* the photo goes straight onto their entry, without waiting for an admin. It replaces whatever photo the entry had.
+- *Approved but not linked yet:* the photo is kept on their account and moves onto their entry as soon as an admin links the account, however that's done.
+
+These photos stay in the member's own folder (`<user_id>/profile/`, at most 3 files); the storage rules (0010) let family members see any file a tree entry uses as its photo, and stop members deleting the one in use. `set_my_photo()` checks the photo really is the member's own upload.
 
 ## Suggestions (and family who have passed away)
 
@@ -95,7 +103,8 @@ Everything is managed from `/admin`. No database access is needed after the firs
 | Dashboard | See what needs attention: accounts to approve, uploads to review, current events |
 | Suggestions | Apply or reject members' corrections and missing relatives |
 | Members | Review join requests and approve members into the tree, block accounts, make or remove admins, link each account to its person in the tree |
-| People | Add, edit and delete people; upload photos; link parents, children and spouses; add a new relative in one step |
+| Tree builder | See the whole tree and drag *New man* / *New woman* onto it: above someone adds a parent, below adds a child, beside adds a husband, wife, brother or sister. A short form then asks for the name, dates and an optional photo, and offers the obvious extra link (the spouse as the other parent of a child; the existing parent as the new parent's husband or wife). On a phone, tap a person for the same choices as buttons. Try it without a database at `/dev/tree-builder-preview` (development only, saves nothing). |
+| People | Add, edit and delete people; upload photos (also straight from the *Add a person* and *Add a new relative* forms); link parents, children and spouses; add a new relative in one step |
 | Branches | Create family branches and choose each branch's head |
 | Events | Create events, edit details and cover photo, **start** and **end** events, open or close uploads, delete |
 | Uploads | Approve, reject or delete photos and videos from members |
