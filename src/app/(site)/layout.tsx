@@ -10,7 +10,8 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { I18nProvider, LanguageSwitch } from "@/components/i18n";
 import { logout } from "./login/actions";
 
-const link = "text-stone-600 hover:text-stone-900";
+const link =
+  "rounded-md px-1 py-1 text-stone-600 underline-offset-[6px] decoration-emerald-600/60 decoration-2 hover:text-stone-900 hover:underline";
 /** Links in the small-screen menu: full-width rows. */
 const row = "block rounded-md px-3 py-2 text-sm text-stone-700 hover:bg-stone-100";
 
@@ -28,13 +29,13 @@ async function LocalizedSite({ children }: { children: React.ReactNode }) {
   const nav = t.common.nav;
   return (
     <I18nProvider lang={lang}>
-      <header className="border-b border-stone-200 bg-white">
-        <nav className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3 sm:gap-6">
-          <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold text-emerald-800">
+      <header className="site sticky top-0 z-30 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
+        <nav className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-2.5 sm:gap-6">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 text-emerald-800">
             <Logo size={44} preload className="shrink-0" />
-            <span className="truncate">{t.common.siteName}</span>
+            <span className="font-display truncate text-xl leading-none">{t.common.siteName}</span>
           </Link>
-          <div className="hidden items-center gap-6 text-sm sm:flex">
+          <div className="hidden items-center gap-5 text-[0.95rem] sm:flex">
             <Link href="/events" className={link}>
               {nav.events}
             </Link>
@@ -68,8 +69,28 @@ async function LocalizedSite({ children }: { children: React.ReactNode }) {
             <SignedInTimeout />
           </Suspense>
         </nav>
+        <div className="kantha opacity-80" aria-hidden="true" />
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-10">{children}</main>
+      <main className="site mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-12">{children}</main>
+      <footer className="site mt-8">
+        <div className="mx-auto max-w-5xl px-4">
+          <div className="kantha opacity-60" aria-hidden="true" />
+        </div>
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
+          <Link href="/" className="flex items-center gap-2.5 text-emerald-800">
+            <Logo size={32} className="shrink-0" />
+            <span className="font-display text-lg leading-none">{t.common.siteName}</span>
+          </Link>
+          <nav className="flex gap-5 text-sm text-stone-500">
+            <Link href="/events" className="hover:text-stone-900">
+              {nav.events}
+            </Link>
+            <Link href="/tree" className="hover:text-stone-900">
+              {nav.tree}
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </I18nProvider>
   );
 }
@@ -77,8 +98,8 @@ async function LocalizedSite({ children }: { children: React.ReactNode }) {
 /** Shown for a moment while the page starts streaming. */
 function HeaderShell() {
   return (
-    <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex h-[69px] max-w-5xl items-center px-4">
+    <header className="sticky top-0 z-30 bg-white/90">
+      <div className="mx-auto flex h-[64px] max-w-5xl items-center px-4">
         <Logo size={44} preload />
       </div>
     </header>
@@ -115,7 +136,7 @@ async function UserNav({ nav, compact = false }: { nav: Messages["common"]["nav"
       </Link>
       <Link
         href="/signup"
-        className={`rounded-md bg-emerald-700 font-medium text-white hover:bg-emerald-800 ${compact ? "mt-1 block px-3 py-2 text-center text-sm" : "px-3 py-1.5"}`}
+        className={`rounded-full bg-emerald-700 font-medium text-white shadow-sm hover:bg-emerald-800 ${compact ? "mt-1 block px-3 py-2 text-center text-sm" : "px-4 py-1.5"}`}
       >
         {nav.join}
       </Link>

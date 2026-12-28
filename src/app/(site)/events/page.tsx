@@ -14,7 +14,7 @@ export default async function EventsPage() {
   const { t } = await getI18n();
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-semibold">{t.events.list.title}</h1>
+      <h1 className="mb-2 text-3xl sm:text-4xl">{t.events.list.title}</h1>
       <p className="mb-6 text-stone-600">{t.events.list.intro}</p>
       <Suspense fallback={<EventsSkeleton />}>
         <EventList />
@@ -57,13 +57,13 @@ async function EventList() {
           <li key={e.id}>
             <Link
               href={`/events/${encodeURIComponent(e.slug)}`}
-              className="group block h-full overflow-hidden rounded-lg border border-stone-200 bg-white transition hover:border-emerald-300 hover:shadow-md"
+              className="group block h-full overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
               {cover ? (
                 // eslint-disable-next-line @next/next/no-img-element -- signed URLs change every request
-                <img src={cover} alt="" className="aspect-[2/1] w-full object-cover" />
+                <img src={cover} alt="" className="aspect-[2/1] w-full object-cover transition duration-500 group-hover:scale-[1.02]" />
               ) : (
-                <div className="flex aspect-[2/1] w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-amber-50 text-4xl font-semibold text-emerald-800/40">
+                <div className="kantha-frame font-display flex aspect-[2/1] w-full items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-amber-50 text-6xl text-emerald-800/45">
                   {fmt.plain(e.year)}
                 </div>
               )}
@@ -72,7 +72,7 @@ async function EventList() {
                   {eventWhen(e, fmt)}
                   <EventStatusBadge status={e.status} labels={t.events.status} />
                 </p>
-                <h2 className="mt-1 text-lg font-semibold group-hover:text-emerald-900">{e.title}</h2>
+                <h2 className="mt-1.5 text-xl group-hover:text-emerald-900">{e.title}</h2>
                 {e.location && <p className="mt-1 text-sm text-stone-600">{e.location}</p>}
                 {member && (
                   <p className="mt-3 text-sm text-stone-500">

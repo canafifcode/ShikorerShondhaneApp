@@ -65,7 +65,7 @@ async function SuggestContent({ params }: Pick<PageProps<"/people/[id]/suggest">
         ← {person.full_name}
       </Link>
       <div>
-        <h1 className="text-2xl font-semibold">{t.suggest.title(person.full_name)}</h1>
+        <h1 className="text-3xl sm:text-4xl">{t.suggest.title(person.full_name)}</h1>
         <p className="mt-1 text-sm text-stone-600">{t.suggest.intro}</p>
       </div>
       <SuggestForms

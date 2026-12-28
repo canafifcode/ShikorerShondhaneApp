@@ -5,10 +5,130 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+/*
+ * "Banyan": the logo's leaf green, deeper and calmer than Tailwind's emerald, which it replaces
+ * everywhere (dark-theme.css is generated from the same values by scripts/gen-dark-theme.mjs).
+ */
+@theme {
+  --color-emerald-50: oklch(97.6% 0.014 158);
+  --color-emerald-100: oklch(94.6% 0.03 158);
+  --color-emerald-200: oklch(89.2% 0.054 158);
+  --color-emerald-300: oklch(81.5% 0.078 159);
+  --color-emerald-400: oklch(70.5% 0.096 160);
+  --color-emerald-500: oklch(59.5% 0.1 161);
+  --color-emerald-600: oklch(50.5% 0.092 162);
+  --color-emerald-700: oklch(42.5% 0.08 163);
+  --color-emerald-800: oklch(36% 0.067 164);
+  --color-emerald-900: oklch(30.5% 0.055 165);
+  --color-emerald-950: oklch(21% 0.038 166);
+}
+
+/* Kantha thread colours, for the stitched lines (see .kantha below). */
+:root {
+  --thread-leaf: oklch(50.5% 0.092 162);
+  --thread-red: oklch(51% 0.17 22);
+  --thread-turmeric: oklch(76% 0.15 78);
+  --thread-bark: oklch(46% 0.07 55);
+}
+[data-theme="dark"] {
+  --thread-leaf: oklch(66% 0.1 162);
+  --thread-red: oklch(64% 0.15 22);
+  --thread-turmeric: oklch(78% 0.13 80);
+  --thread-bark: oklch(62% 0.07 60);
 }
 
 body {
   @apply bg-stone-50 text-stone-900;
+  font-feature-settings: "kern";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-emerald-200);
+  color: var(--color-emerald-950);
+}
+
+/* Members' pages: headings in Tiro Bangla, which has a single weight (bold would be faked). */
+.site h1,
+.site h2,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+
+/* A visible focus ring for links and buttons when using the keyboard (form fields have their own). */
+:where(a, button, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--color-emerald-600);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+
+/*
+ * The site's signature: a line of kantha running stitch, the stitch of the nakshi kantha quilts
+ * that Bengali families sew from old saris and hand down. Thread colours change along the line.
+ */
+.kantha {
+  height: 3px;
+  border-radius: 2px;
+  /* Stitches 14px long with 8px gaps; the thread changes every few stitches (periods of 22px). */
+  background: repeating-linear-gradient(
+    90deg,
+    var(--thread-leaf) 0 88px,
+    var(--thread-red) 88px 132px,
+    var(--thread-turmeric) 132px 176px,
+    var(--thread-leaf) 176px 264px,
+    var(--thread-bark) 264px 308px
+  );
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 22px);
+  mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 22px);
+}
+
+/* A card framed with a stitched border, like the edge of a kantha. */
+.kantha-frame {
+  position: relative;
+}
+.kantha-frame::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed color-mix(in oklab, var(--thread-leaf) 55%, transparent);
+  border-radius: 0.75rem;
+  pointer-events: none;
+}
+
+/* The home page's opening: the tree logo sits on a soft canopy of leaf green. */
+.canopy {
+  /* closest-side: each glow fades out completely before the edge of the band. */
+  background:
+    radial-gradient(closest-side at 24% 50%, color-mix(in oklab, var(--color-emerald-100) 90%, transparent), transparent),
+    radial-gradient(closest-side at 82% 30%, color-mix(in oklab, var(--color-amber-100) 60%, transparent), transparent);
+}
+[data-theme="dark"] .canopy {
+  background:
+    radial-gradient(closest-side at 24% 50%, color-mix(in oklab, var(--color-emerald-100) 70%, transparent), transparent),
+    radial-gradient(closest-side at 82% 30%, color-mix(in oklab, var(--color-amber-100) 22%, transparent), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 0.08s;
+  }
+  .rise-3 {
+    animation-delay: 0.16s;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
 }

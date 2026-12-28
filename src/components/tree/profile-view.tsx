@@ -46,7 +46,7 @@ export function ProfileView({
       <header className="flex flex-col items-center gap-5 rounded-xl border border-stone-200 bg-white p-6 text-center sm:flex-row sm:text-left">
         <Avatar person={person} className="h-32 w-32 text-3xl" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold text-stone-900">{name.main}</h1>
+          <h1 className="text-4xl text-stone-900">{name.main}</h1>
           {name.other && (
             <p className="mt-1 text-xl text-stone-700">{name.other}</p>
           )}

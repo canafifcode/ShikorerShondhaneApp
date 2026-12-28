@@ -10,24 +10,28 @@ import { EventStatusBadge, eventWhen } from "@/components/memories/event-bits";
 import { getI18n } from "@/lib/i18n/server";
 import type { Format, Messages } from "@/lib/i18n";
 
-const primary = "rounded-md bg-emerald-700 px-5 py-2.5 font-medium text-white hover:bg-emerald-800";
-const secondary = "rounded-md border border-stone-300 bg-white px-5 py-2.5 font-medium text-stone-800 hover:bg-stone-100";
+const primary =
+  "inline-flex items-center justify-center rounded-full bg-emerald-700 px-6 py-2.5 font-medium text-white shadow-sm transition hover:bg-emerald-800 hover:shadow";
+const secondary =
+  "inline-flex items-center justify-center rounded-full border border-stone-300 bg-white px-6 py-2.5 font-medium text-stone-800 transition hover:border-stone-400 hover:bg-stone-50";
+/** A small label above a section's heading. */
+const eyebrow = "text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700";
 
 export default async function HomePage() {
   const { t, lang } = await getI18n();
   const h = t.home;
   return (
-    <div className="space-y-12">
-      <section className="flex flex-col items-center gap-8 pt-4 text-center sm:flex-row sm:text-left">
-        <Logo size={200} preload className="shrink-0" />
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight text-stone-900">{t.common.siteName}</h1>
-          {/* The name in the other language underneath. */}
-          <p lang={lang === "bn" ? "en" : "bn"} className="mt-1 text-xl text-emerald-800">
+    <div className="space-y-14 sm:space-y-16">
+      <section className="canopy -mx-4 -mt-8 flex flex-col items-center gap-6 px-4 pb-4 pt-10 text-center sm:-mt-12 sm:flex-row sm:gap-12 sm:pt-16 sm:text-left">
+        <Logo size={220} preload className="rise shrink-0 drop-shadow-sm" />
+        <div className="rise rise-2">
+          {/* The name in the other language, as a small line above. */}
+          <p lang={lang === "bn" ? "en" : "bn"} className={`${eyebrow} ${lang === "bn" ? "" : "normal-case tracking-normal text-sm"}`}>
             {lang === "bn" ? "Shikorer Shondhane" : "শেকড় সন্ধানে"}
           </p>
-          <p className="mt-4 max-w-xl text-lg text-stone-600">{h.tagline}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3 sm:justify-start">
+          <h1 className="mt-2 text-5xl text-emerald-900 sm:text-6xl">{t.common.siteName}</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">{h.tagline}</p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3 sm:justify-start">
             <Link href="/tree" className={primary}>
               {h.exploreTree}
             </Link>
@@ -66,11 +70,11 @@ async function NextPicnic() {
   const heading = h.next[event.status];
 
   return (
-    <section className="overflow-hidden rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-amber-50">
-      <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between">
+    <section className="kantha-frame overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50 shadow-sm">
+      <div className="flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-emerald-800">{heading}</p>
-          <h2 className="mt-1 text-2xl font-semibold text-stone-900">{event.title}</h2>
+          <p className={eyebrow}>{heading}</p>
+          <h2 className="mt-2 text-3xl text-stone-900">{event.title}</h2>
           {event.title_bn && <p className="text-stone-700">{event.title_bn}</p>}
           <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-stone-700">
             {eventWhen(event, fmt)}
@@ -81,7 +85,7 @@ async function NextPicnic() {
         <div className="flex items-center gap-6">
           {days !== null && days >= 0 && (
             <div className="text-center">
-              <p className="text-4xl font-bold text-emerald-800">{days === 0 ? h.today : fmt.num(days)}</p>
+              <p className="font-display text-5xl leading-none text-emerald-800">{days === 0 ? h.today : fmt.num(days)}</p>
               {days > 0 && <p className="text-sm text-stone-600">{h.daysToGo(days)}</p>}
             </div>
           )}
@@ -146,9 +150,9 @@ async function ForYou() {
           <Link
             key={s.label}
             href={s.href}
-            className="rounded-xl border border-stone-200 bg-white p-4 text-center hover:border-emerald-300 sm:p-5"
+            className="rounded-2xl border border-stone-200 bg-white p-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow sm:p-6"
           >
-            <p className="text-3xl font-bold text-emerald-800">{fmt.num(s.n)}</p>
+            <p className="font-display text-4xl leading-none text-emerald-800">{fmt.num(s.n)}</p>
             <p className="mt-1 text-xs text-stone-600 sm:text-sm">{s.label}</p>
           </Link>
         ))}
@@ -156,7 +160,7 @@ async function ForYou() {
 
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="text-xl font-semibold text-stone-900">{h.recent}</h2>
+          <h2 className="text-2xl text-stone-900">{h.recent}</h2>
           <Link href="/events" className="text-sm font-medium text-emerald-800 hover:underline">
             {h.allPicnics}
           </Link>
@@ -169,7 +173,7 @@ async function ForYou() {
                 <li key={m.id}>
                   <Link
                     href={m.events ? `/events/${encodeURIComponent(m.events.slug)}` : "/events"}
-                    className="group relative block aspect-square overflow-hidden rounded-lg bg-stone-200"
+                    className="group relative block aspect-square overflow-hidden rounded-xl bg-stone-200 shadow-sm"
                     title={m.events?.title}
                   >
                     {url &&
@@ -201,13 +205,13 @@ async function ForYou() {
 
 function HowToJoin({ m, fmt }: { m: Messages["home"]["join"]; fmt: Format }) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-6">
-      <h2 className="text-xl font-semibold text-stone-900">{m.title}</h2>
-      <p className="mt-1 text-stone-600">{m.intro}</p>
-      <ol className="mt-5 grid gap-4 sm:grid-cols-3">
+    <section className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:p-9">
+      <h2 className="text-3xl text-stone-900">{m.title}</h2>
+      <p className="mt-2 max-w-2xl text-stone-600">{m.intro}</p>
+      <ol className="mt-7 grid gap-6 sm:grid-cols-3">
         {m.steps.map(([title, text], i) => (
           <li key={title} className="flex gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-900">
+            <span className="font-display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-lg text-emerald-800">
               {fmt.num(i + 1)}
             </span>
             <div>
@@ -217,7 +221,7 @@ function HowToJoin({ m, fmt }: { m: Messages["home"]["join"]; fmt: Format }) {
           </li>
         ))}
       </ol>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/signup" className={primary}>
           {m.cta}
         </Link>

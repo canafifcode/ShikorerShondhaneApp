@@ -16,7 +16,7 @@ export default async function TreePage({ searchParams }: PageProps<"/tree">) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">{t.tree.page.title}</h1>
+        <h1 className="text-3xl sm:text-4xl">{t.tree.page.title}</h1>
         <p className="mt-1 text-sm text-stone-600">{t.tree.page.hint}</p>
       </div>
       <Suspense fallback={<div className="h-[70vh] animate-pulse rounded-xl bg-stone-100" />}>

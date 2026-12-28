@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
+import { Logo } from "@/components/logo";
 import { SignedOutNotice } from "@/components/signed-out-notice";
 import { getI18n } from "@/lib/i18n/server";
 import { login } from "./actions";
@@ -16,8 +17,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     { name: "password", label: l.password, type: "password", autoComplete: "current-password" },
   ];
   return (
-    <div className="mx-auto max-w-sm">
-      <h1 className="mb-6 text-2xl font-semibold">{l.title}</h1>
+    <div className="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:mt-4 sm:p-9">
+      <Logo size={64} className="mb-4" />
+      <h1 className="mb-6 text-3xl sm:text-4xl">{l.title}</h1>
       {/* The form works right away; `next` and the error notice come from the URL. */}
       <Suspense fallback={<AuthForm action={login} submitLabel={l.submit} fields={fields} />}>
         <LoginForm searchParams={searchParams} fields={fields} />

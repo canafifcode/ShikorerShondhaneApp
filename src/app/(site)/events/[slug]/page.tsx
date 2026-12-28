@@ -61,7 +61,7 @@ async function EventContent({ params, searchParams }: PageProps<"/events/[slug]"
             {when}
             <EventStatusBadge status={event.status} labels={t.events.status} />
           </p>
-          <h1 className="text-2xl font-semibold text-stone-900">{event.title}</h1>
+          <h1 className="text-3xl sm:text-4xl text-stone-900">{event.title}</h1>
           {event.title_bn && <p className="text-lg text-stone-700">{event.title_bn}</p>}
           {event.location && <p className="text-sm text-stone-600">📍 {event.location}</p>}
           {event.description && <p className="whitespace-pre-line pt-2 text-stone-700">{event.description}</p>}

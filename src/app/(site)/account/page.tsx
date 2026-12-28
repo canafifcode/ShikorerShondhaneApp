@@ -20,7 +20,7 @@ export default async function AccountPage() {
   const { t } = await getI18n();
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-2xl font-semibold">{t.account.title}</h1>
+      <h1 className="text-3xl sm:text-4xl">{t.account.title}</h1>
       <Suspense fallback={<div className="h-48 animate-pulse rounded-lg bg-stone-100" />}>
         <AccountDetails />
       </Suspense>
