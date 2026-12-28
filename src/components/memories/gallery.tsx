@@ -19,13 +19,13 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
         {items.map((m, i) => (
           <li key={m.id}>
             <button
               type="button"
               onClick={() => setOpen(i)}
-              className="group relative block aspect-square w-full overflow-hidden rounded-lg bg-stone-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300"
+              className="group relative block aspect-square w-full overflow-hidden rounded-xl bg-stone-200 shadow-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300"
               aria-label={t.events.viewer.open(m.type === "video", m.caption)}
             >
               {m.type === "video" ? (
@@ -57,7 +57,7 @@ export function Gallery({ items }: { items: GalleryItem[] }) {
                   src={m.url}
                   alt={m.caption ?? ""}
                   loading="lazy"
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
               )}
               {m.caption && (

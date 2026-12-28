@@ -14,7 +14,7 @@ export function PhoneForm({ phone }: { phone: string | null }) {
   // The page gives this a new key when the number changes, so a save starts it afresh.
   if (!editing) {
     return (
-      <div className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+      <div className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
         <span className="text-stone-500">{m.label}</span>
         <span className="flex items-center gap-3 font-medium">
           {formatPhone(phone)}
@@ -33,7 +33,7 @@ export function PhoneForm({ phone }: { phone: string | null }) {
   return (
     <form
       action={action}
-      className={`space-y-2 px-4 py-3 text-sm ${phone ? "" : "bg-amber-50"}`}
+      className={`space-y-2 px-5 py-3.5 text-sm ${phone ? "" : "bg-amber-50"}`}
     >
       <label className="block">
         <span className="mb-1 block font-medium text-stone-700">

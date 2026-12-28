@@ -19,9 +19,9 @@ export const metadata: Metadata = { title: "My account" };
 export default async function AccountPage() {
   const { t } = await getI18n();
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="mx-auto max-w-2xl space-y-8">
       <h1 className="text-3xl sm:text-4xl">{t.account.title}</h1>
-      <Suspense fallback={<div className="h-48 animate-pulse rounded-lg bg-stone-100" />}>
+      <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-stone-100" />}>
         <AccountDetails />
       </Suspense>
     </div>
@@ -35,7 +35,7 @@ async function AccountDetails() {
   return (
     <>
       <ApprovalNotice status={profile.status} />
-      <dl className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+      <dl className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white shadow-sm">
         <Row label={a.name} value={profile.full_name || "—"} />
         <Row label={a.email} value={user.email ?? "—"} />
         <PhoneForm key={profile.phone ?? "none"} phone={profile.phone} />
@@ -65,9 +65,9 @@ async function MyPhoto({ profile, t }: { profile: Profile; t: Messages }) {
   const p = t.account.photo;
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-4 rounded-2xl border border-stone-200 bg-white shadow-sm p-6">
       <div>
-        <h2 className="text-lg font-semibold">{p.title}</h2>
+        <h2 className="text-2xl text-stone-900">{p.title}</h2>
         <p className="mt-1 text-sm text-stone-600">{profile.person_id ? p.linkedIntro : p.unlinkedIntro}</p>
       </div>
       <OwnPhotoEditor key={path ?? "none"} userId={profile.id} currentUrl={url} folder="profile" />
@@ -102,9 +102,9 @@ async function JoinRequestDetails({ userId, t, fmt }: { userId: string; t: Messa
 
   return (
     <>
-      <section className="space-y-3">
+      <section className="space-y-4 rounded-2xl border border-stone-200 bg-white shadow-sm p-6">
         <div>
-          <h2 className="text-lg font-semibold">{t.account.photo.title}</h2>
+          <h2 className="text-2xl text-stone-900">{t.account.photo.title}</h2>
           <p className="mt-1 text-sm text-stone-600">{t.account.photo.intro}</p>
         </div>
         <OwnPhotoEditor key={request.photo_path ?? "none"} userId={userId} currentUrl={photoUrl} folder="join" />
@@ -112,7 +112,7 @@ async function JoinRequestDetails({ userId, t, fmt }: { userId: string; t: Messa
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">{pl.title}</h2>
+          <h2 className="text-2xl text-stone-900">{pl.title}</h2>
           <p className="mt-1 text-sm text-stone-600">{pl.intro}</p>
         </div>
         <PlaceInTree
@@ -143,8 +143,8 @@ async function JoinRequestDetails({ userId, t, fmt }: { userId: string; t: Messa
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">{sent.title}</h2>
-        <dl className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+        <h2 className="mb-3 text-2xl text-stone-900">{sent.title}</h2>
+        <dl className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white shadow-sm">
           <Row label={sent.name} value={[request.full_name, request.full_name_bn].filter(Boolean).join(" · ")} />
           <Row label={sent.gender} value={request.gender === "female" || request.gender === "male" ? t.common.gender[request.gender] : "—"} />
           <Row label={sent.birthDate} value={fmt.date(request.birth_date) ?? "—"} />
@@ -160,7 +160,7 @@ async function JoinRequestDetails({ userId, t, fmt }: { userId: string; t: Messa
             }
           />
           {request.bio && (
-            <div className="px-4 py-3 text-sm">
+            <div className="px-5 py-3.5 text-sm">
               <dt className="text-stone-500">{sent.about}</dt>
               <dd className="mt-1 whitespace-pre-line">{request.bio}</dd>
             </div>
@@ -201,10 +201,10 @@ async function MySuggestions({ userId, t }: { userId: string; t: Messages }) {
 
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">{m.title}</h2>
-      <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
+      <h2 className="mb-3 text-2xl text-stone-900">{m.title}</h2>
+      <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white shadow-sm">
         {data.map((s) => (
-          <li key={s.id} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm">
+          <li key={s.id} className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 text-sm">
             <div className="min-w-0">
               <p className="font-medium">
                 {s.person ? (
@@ -236,7 +236,7 @@ async function MySuggestions({ userId, t }: { userId: string; t: Messages }) {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4 px-4 py-3 text-sm">
+    <div className="flex justify-between gap-4 px-5 py-3.5 text-sm">
       <dt className="text-stone-500">{label}</dt>
       <dd className="text-right font-medium">{value}</dd>
     </div>

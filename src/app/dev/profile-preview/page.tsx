@@ -19,7 +19,7 @@ export default function ProfilePreviewPage({
 }: PageProps<"/dev/profile-preview">) {
   if (process.env.NODE_ENV === "production") notFound();
   return (
-    <div className="min-h-screen bg-stone-50">
+    <div className="site min-h-screen bg-stone-50">
       <p className="bg-amber-100 px-4 py-2 text-sm text-amber-900">
         Development preview of a demo profile. Real profiles are at
         /people/&lt;id&gt;.

@@ -42,13 +42,13 @@ export function ProfileView({
   const married = families.some((f) => f.spouse);
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6">
-      <header className="flex flex-col items-center gap-5 rounded-xl border border-stone-200 bg-white p-6 text-center sm:flex-row sm:text-left">
-        <Avatar person={person} className="h-32 w-32 text-3xl" />
+    <article className="mx-auto max-w-3xl space-y-6 sm:space-y-8">
+      <header className="canopy kantha-frame flex flex-col items-center gap-6 overflow-hidden rounded-2xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:flex-row sm:p-9 sm:text-left">
+        <Avatar person={person} className="h-36 w-36 shrink-0 text-3xl ring-4 ring-white shadow-md" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-4xl text-stone-900">{name.main}</h1>
+          <h1 className="text-4xl text-stone-900 sm:text-5xl">{name.main}</h1>
           {name.other && (
-            <p className="mt-1 text-xl text-stone-700">{name.other}</p>
+            <p className="font-display mt-1 text-xl text-emerald-800">{name.other}</p>
           )}
           {person.nickname && (
             <p className="mt-1 text-stone-500">{pr.knownAs(person.nickname)}</p>
@@ -64,14 +64,14 @@ export function ProfileView({
           <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
             <Link
               href={treeHref}
-              className="inline-block rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+              className="inline-block rounded-full bg-emerald-700 px-5 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-800"
             >
               {pr.showOnTree}
             </Link>
             {suggestHref && (
               <Link
                 href={suggestHref}
-                className="inline-block rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="inline-block rounded-full border border-stone-300 bg-white px-5 py-2 text-sm font-medium text-stone-700 transition hover:border-stone-400 hover:bg-stone-50"
               >
                 {pr.suggest}
               </Link>
@@ -81,9 +81,9 @@ export function ProfileView({
       </header>
 
       <section className="grid gap-6 md:grid-cols-5">
-        <div className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 md:col-span-2">
-          <h2 className="font-semibold text-stone-900">{pr.details}</h2>
-          <dl className="space-y-2 text-sm">
+        <div className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm md:col-span-2">
+          <h2 className="text-2xl text-stone-900">{pr.details}</h2>
+          <dl className="divide-y divide-stone-100 text-sm">
             <Detail label={d.born} value={born ?? d.notRecorded} />
             {(died || person.is_deceased) && (
               <Detail label={d.died} value={died ?? d.dateUnknown} />
@@ -101,16 +101,16 @@ export function ProfileView({
           </dl>
         </div>
 
-        <div className="rounded-xl border border-stone-200 bg-white p-5 md:col-span-3">
-          <h2 className="mb-2 font-semibold text-stone-900">{pr.about}</h2>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-stone-700">
+        <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm md:col-span-3">
+          <h2 className="mb-3 text-2xl text-stone-900">{pr.about}</h2>
+          <p className="whitespace-pre-line leading-relaxed text-stone-700">
             {person.bio ?? pr.noBio}
           </p>
         </div>
       </section>
 
-      <section className="space-y-5 rounded-xl border border-stone-200 bg-white p-5">
-        <h2 className="font-semibold text-stone-900">{pr.family}</h2>
+      <section className="space-y-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-7">
+        <h2 className="text-2xl text-stone-900">{pr.family}</h2>
 
         <Group title={pr.parents}>
           {hasParents ? (
@@ -215,7 +215,7 @@ export function ProfileView({
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4">
+    <div className="flex justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
       <dt className="text-stone-500">{label}</dt>
       <dd className="text-right font-medium text-stone-900">{value}</dd>
     </div>
@@ -233,7 +233,7 @@ function Group({
 }) {
   return (
     <div className={indent ? "border-l-2 border-rose-200 pl-4" : ""}>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
+      <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
         {title}
       </h3>
       <div className="grid gap-2 sm:grid-cols-2">{children}</div>
@@ -260,7 +260,7 @@ function Relative({
   return (
     <Link
       href={href}
-      className="flex items-center gap-3 rounded-lg border border-stone-200 p-3 hover:border-emerald-600 hover:bg-emerald-50/40"
+      className="flex items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-50/50 hover:shadow-sm"
     >
       <Avatar person={person} className="h-12 w-12 text-sm" />
       <span className="min-w-0">

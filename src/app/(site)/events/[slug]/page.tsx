@@ -24,10 +24,10 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
   const { t } = await getI18n();
   return (
     <div className="space-y-6">
-      <Link href="/events" className="text-sm text-stone-500 hover:text-stone-900">
+      <Link href="/events" className="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-900">
         {t.events.page.back}
       </Link>
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-xl bg-stone-100" />}>
+      <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-stone-100" />}>
         <EventContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
@@ -50,35 +50,35 @@ async function EventContent({ params, searchParams }: PageProps<"/events/[slug]"
   const when = eventWhen(event, fmt);
 
   return (
-    <div className="space-y-8">
-      <header className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+    <div className="space-y-10">
+      <header className={`overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm ${cover ? "" : "canopy kantha-frame"}`}>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- signed URLs change every request
-          <img src={cover} alt="" className="aspect-[3/1] w-full object-cover" />
+          <img src={cover} alt="" className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
         )}
-        <div className="space-y-2 p-6">
+        <div className="space-y-2 p-7 sm:p-9">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-emerald-800">
             {when}
             <EventStatusBadge status={event.status} labels={t.events.status} />
           </p>
           <h1 className="text-3xl sm:text-4xl text-stone-900">{event.title}</h1>
-          {event.title_bn && <p className="text-lg text-stone-700">{event.title_bn}</p>}
+          {event.title_bn && <p className="font-display text-xl text-emerald-800">{event.title_bn}</p>}
           {event.location && <p className="text-sm text-stone-600">📍 {event.location}</p>}
-          {event.description && <p className="whitespace-pre-line pt-2 text-stone-700">{event.description}</p>}
+          {event.description && <p className="max-w-2xl whitespace-pre-line pt-3 leading-relaxed text-stone-700">{event.description}</p>}
         </div>
       </header>
 
       {!session ? (
-        <div className="rounded-xl border border-stone-200 bg-white p-6 text-center">
-          <p className="text-stone-700">{m.membersOnly}</p>
+        <div className="kantha-frame rounded-2xl border border-stone-200 bg-white p-9 text-center shadow-sm">
+          <p className="mx-auto max-w-md text-stone-700">{m.membersOnly}</p>
           <div className="mt-4 flex justify-center gap-3 text-sm">
             <Link
               href={`/login?next=${encodeURIComponent(`/events/${event.slug}`)}`}
-              className="rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800"
+              className="rounded-full bg-emerald-700 px-5 py-2 font-medium text-white shadow-sm hover:bg-emerald-800"
             >
               {m.logInToSee}
             </Link>
-            <Link href="/signup" className="rounded-md border border-stone-300 px-4 py-2 font-medium text-stone-800 hover:bg-stone-50">
+            <Link href="/signup" className="rounded-full border border-stone-300 bg-white px-5 py-2 font-medium text-stone-800 hover:bg-stone-50">
               {m.join}
             </Link>
           </div>
@@ -90,7 +90,7 @@ async function EventContent({ params, searchParams }: PageProps<"/events/[slug]"
           {takesUploads(event) ? (
             <ShareMemories userId={session.user.id} eventId={event.id} />
           ) : (
-            <p className="rounded-md bg-stone-100 p-4 text-sm text-stone-700">
+            <p className="rounded-xl border border-stone-200 bg-stone-100 p-4 text-sm text-stone-700">
               {event.status === "upcoming" ? m.notYet : m.closed}
             </p>
           )}
@@ -127,8 +127,8 @@ async function Memories({
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-stone-900">
-        {m.memories} {total > 0 && <span className="font-normal text-stone-500">({num(total)})</span>}
+      <h2 className="text-3xl text-stone-900">
+        {m.memories} {total > 0 && <span className="text-xl text-stone-400">{num(total)}</span>}
       </h2>
       {error ? (
         <p className="text-sm text-red-700">{m.loadError}</p>
@@ -140,7 +140,7 @@ async function Memories({
               <Link
                 href={`/events/${encodeURIComponent(slug)}?show=${rows.length + PAGE}`}
                 scroll={false}
-                className="inline-block rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50"
+                className="inline-block rounded-full border border-stone-300 bg-white px-6 py-2 text-sm font-medium text-stone-800 shadow-sm hover:bg-stone-50"
               >
                 {m.showMore}
               </Link>
@@ -148,7 +148,7 @@ async function Memories({
           )}
         </>
       ) : (
-        <p className="rounded-md border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">
+        <p className="rounded-2xl border border-dashed border-stone-300 bg-white/60 p-10 text-center text-sm text-stone-500">
           {m.empty}
         </p>
       )}
@@ -178,14 +178,14 @@ async function MyUploads({ eventId, userId, m }: { eventId: string; userId: stri
 
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold text-stone-900">{m.yourUploads}</h2>
+      <h2 className="text-2xl text-stone-900">{m.yourUploads}</h2>
       <p className="text-sm text-stone-600">{m.yourUploadsHint}</p>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {data.map((item) => {
           const url = urls.get(item.storage_path);
           const status = item.status as keyof typeof STATUS_NOTE;
           return (
-            <li key={item.id} className="overflow-hidden rounded-lg border border-stone-200 bg-white">
+            <li key={item.id} className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
               <div className="aspect-square bg-stone-200">
                 {url &&
                   (item.type === "video" ? (

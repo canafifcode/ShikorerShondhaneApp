@@ -130,9 +130,9 @@ export function ShareMemories({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-5">
+    <section className="space-y-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 shadow-sm sm:p-7">
       <div>
-        <h2 className="text-lg font-semibold text-stone-900">{m.title}</h2>
+        <h2 className="text-2xl text-stone-900">{m.title}</h2>
         <p className="text-sm text-stone-600">
           {m.intro(MEMORY_LIMITS.imageMB, MEMORY_LIMITS.videoMB)}
         </p>
@@ -149,7 +149,7 @@ export function ShareMemories({
           setDragging(false);
           if (!busy) add(e.dataTransfer.files);
         }}
-        className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center text-sm ${
+        className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-10 text-center text-sm ${
           dragging
             ? "border-emerald-500 bg-emerald-100"
             : "border-stone-300 bg-white"

@@ -39,7 +39,7 @@ const items: GalleryItem[] = Array.from({ length: 9 }, (_, i) => ({
 export default function MemoriesPreviewPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (
-    <div className="mx-auto max-w-5xl space-y-8 p-8">
+    <div className="site mx-auto max-w-5xl space-y-8 p-8">
       <Suspense fallback={null}>
         <Localized>
           <ShareMemories
