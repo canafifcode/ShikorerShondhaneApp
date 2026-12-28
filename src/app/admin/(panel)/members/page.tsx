@@ -41,6 +41,13 @@ const BUTTONS: {
     variant: "secondary",
     confirm: (n) => `Remove admin access from ${n}?`,
   },
+  {
+    change: "remove",
+    label: "Remove",
+    variant: "danger",
+    confirm: (n) =>
+      `Remove ${n}'s account? They won't be able to log in, and their join request and own photos are deleted. Their place in the family tree and the photos they shared stay. This can't be undone; they would have to sign up again.`,
+  },
 ];
 
 export default async function MembersPage() {

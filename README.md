@@ -7,7 +7,7 @@ Family website: family tree (ancestors, descendants, branches), yearly picnic ev
 ## Setup
 
 1. **Create a Supabase project** at <https://supabase.com>.
-2. **Run the schema:** open *SQL Editor* in the Supabase dashboard and run each file in [supabase/migrations/](supabase/migrations/) in order (`0001_init.sql`, `0002_grants.sql`, `0003_event_lifecycle.sql`, `0004_super_admin.sql`, `0005_join_requests.sql`, `0006_passed_away_and_suggestions.sql`, `0007_phone_and_privacy.sql`, `0008_memories.sql`, `0009_join_photo.sql`, `0010_member_photo.sql`).
+2. **Run the schema:** open *SQL Editor* in the Supabase dashboard and run each file in [supabase/migrations/](supabase/migrations/) in order (`0001_init.sql`, `0002_grants.sql`, `0003_event_lifecycle.sql`, `0004_super_admin.sql`, `0005_join_requests.sql`, `0006_passed_away_and_suggestions.sql`, `0007_phone_and_privacy.sql`, `0008_memories.sql`, `0009_join_photo.sql`, `0010_member_photo.sql`, `0011_remove_member.sql`).
 3. **Set environment variables:** copy `.env.example` to `.env.local` and fill in the project URL and publishable key from *Project Settings → API Keys*.
 4. **Set the auth redirect URL:** in *Authentication → URL Configuration*, set *Site URL* to `http://localhost:3000` (your real domain in production) and add `http://localhost:3000/auth/confirm` to *Redirect URLs*.
    **Turn off email confirmation:** in *Authentication → Sign In / Providers → Email*, switch off **Confirm email** and save. New members are then signed in as soon as they sign up and go straight to their account page to wait for approval. (Every account still needs an admin's approval before it can see anything, so the email check isn't what keeps strangers out.)

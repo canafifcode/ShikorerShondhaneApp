@@ -21,6 +21,7 @@ const MIGRATIONS = [
   "0008_memories.sql",
   "0009_join_photo.sql",
   "0010_member_photo.sql",
+  "0011_remove_member.sql",
 ].map((f) => sql(`supabase/migrations/${f}`));
 
 const SUPABASE_STANDINS = `
@@ -1398,5 +1399,77 @@ describe("members' own photos", () => {
     await expect(putFile(other, `${other}/profile/4.webp`)).rejects.toThrow(/row-level security/);
     expect(await setMyPhoto(linked, null)).toBe(`${linked}/profile/c.webp`);
     expect(await photoOf(me)).toBeNull();
+  });
+});
+
+describe("removing a member", () => {
+  let superAdmin: string;
+  let admin: string;
+  let otherAdmin: string;
+
+  const remove = (by: string, target: string) =>
+    asWebsite(by, () =>
+      db.query<{ files: string[] }>("select remove_member($1) as files", [target]),
+    );
+  const exists = (id: string) =>
+    count(`select count(*) as n from auth.users where id = '${id}'`);
+
+  beforeAll(async () => {
+    await signInAs(null);
+    superAdmin = (
+      await db.query<{ id: string }>("select id from profiles where is_super_admin")
+    ).rows[0].id;
+    admin = await newUser("removeadmin@example.com");
+    otherAdmin = await newUser("removeadmin2@example.com");
+    await db.query(
+      "update profiles set role = 'admin', status = 'approved' where id = any($1)",
+      [[admin, otherAdmin]],
+    );
+  });
+
+  it("deletes the account but keeps their place in the tree and shared photos", async () => {
+    const user = await newUser("leaving@example.com");
+    const person = (
+      await db.query<{ id: string }>(
+        "insert into persons (full_name) values ('Leaving Person') returning id",
+      )
+    ).rows[0].id;
+    await db.query("update profiles set status = 'approved', person_id = $2 where id = $1", [
+      user,
+      person,
+    ]);
+    const own = `${user}/profile/old.webp`;
+    const tree = `${user}/profile/in-tree.webp`;
+    await db.query(
+      "insert into storage.objects (bucket_id, name) values ('media', $1), ('media', $2)",
+      [own, tree],
+    );
+    await db.query("update persons set photo_path = $2 where id = $1", [person, tree]);
+
+    const { rows } = await remove(admin, user);
+    expect(rows[0].files).toEqual([own]);
+    expect(await exists(user)).toBe(0);
+    expect(await count(`select count(*) as n from profiles where id = '${user}'`)).toBe(0);
+    expect(await count(`select count(*) as n from persons where id = '${person}'`)).toBe(1);
+  });
+
+  it("only lets admins remove members", async () => {
+    const member = await newUser("notadmin@example.com");
+    const target = await newUser("target@example.com");
+    await db.query("update profiles set status = 'approved' where id = $1", [member]);
+    await expect(remove(member, target)).rejects.toThrow(/Only admins/);
+    expect(await exists(target)).toBe(1);
+  });
+
+  it("protects the super admin, yourself, and admins from ordinary admins", async () => {
+    await expect(remove(admin, superAdmin)).rejects.toThrow(/super admin/);
+    await expect(remove(admin, admin)).rejects.toThrow(/your own account/);
+    await expect(remove(admin, otherAdmin)).rejects.toThrow(/Only the super admin/);
+    expect(await exists(otherAdmin)).toBe(1);
+  });
+
+  it("lets the super admin remove an admin", async () => {
+    await remove(superAdmin, otherAdmin);
+    expect(await exists(otherAdmin)).toBe(0);
   });
 });

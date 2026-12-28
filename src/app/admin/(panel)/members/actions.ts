@@ -6,10 +6,11 @@ import { requireAdmin } from "@/lib/auth";
 import { memberChangeAllowed } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
+import { removeFiles } from "@/lib/storage";
 
 const schema = z.object({
   id: z.uuid(),
-  change: z.enum(["approve", "block", "make_admin", "remove_admin"]),
+  change: z.enum(["approve", "block", "make_admin", "remove_admin", "remove"]),
 });
 
 const UPDATES = {
@@ -34,8 +35,16 @@ export async function updateMember(formData: FormData) {
   const refusal = memberChangeAllowed(me, target, change);
   if (refusal) throw new Error(refusal);
 
-  const { error } = await supabase.from("profiles").update(UPDATES[change]).eq("id", id);
-  if (error) throw new Error(error.message);
+  if (change === "remove") {
+    // Deletes the login and profile; their place in the tree and approved photos stay.
+    const { data: files, error } = await supabase.rpc("remove_member", { target: id });
+    if (error) throw new Error(error.message);
+    await removeFiles(supabase, (files as string[] | null) ?? []);
+    revalidatePath("/admin/people");
+  } else {
+    const { error } = await supabase.from("profiles").update(UPDATES[change]).eq("id", id);
+    if (error) throw new Error(error.message);
+  }
 
   revalidatePath("/admin/members");
   revalidatePath("/admin");
