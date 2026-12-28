@@ -88,6 +88,9 @@ async function LocalizedSite({ children }: { children: React.ReactNode }) {
             <Link href="/tree" className="hover:text-stone-900">
               {nav.tree}
             </Link>
+            <Link href="/about" className="hover:text-stone-900">
+              {nav.about}
+            </Link>
           </nav>
         </div>
       </footer>

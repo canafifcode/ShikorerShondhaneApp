@@ -11,8 +11,14 @@ export default async function AdminDashboard() {
     return (filter ? q.eq(...filter) : q).then((r) => r.count ?? 0);
   };
 
-  const [pendingMembers, pendingSuggestions, members, persons, branches, pendingMedia, { data: activeEvents }] = await Promise.all([
+  const [pendingMembers, notInTree, pendingSuggestions, members, persons, branches, pendingMedia, { data: activeEvents }] = await Promise.all([
     count("profiles", ["status", "pending"]),
+    supabase
+      .from("profiles")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "approved")
+      .is("person_id", null)
+      .then((r) => r.count ?? 0),
     count("suggestions", ["status", "pending"]),
     count("profiles", ["status", "approved"]),
     count("persons"),
@@ -28,6 +34,7 @@ export default async function AdminDashboard() {
 
   const todo = [
     { label: "Members waiting for approval", value: pendingMembers, href: "/admin/members" },
+    { label: "Approved members not in the tree yet", value: notInTree, href: "/admin/members" },
     { label: "Suggestions from members", value: pendingSuggestions, href: "/admin/suggestions" },
     { label: "Uploads waiting for review", value: pendingMedia, href: "/admin/media" },
   ];
@@ -41,7 +48,7 @@ export default async function AdminDashboard() {
     <div className="space-y-8">
       <PageHeader title="Dashboard" />
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {todo.map((c) => (
           <Link
             key={c.label}

@@ -580,6 +580,37 @@ describe("joining the family", () => {
     });
   });
 
+  it("still adds a member to the tree after they were approved without it", async () => {
+    const user = await newUser("approved-first@example.com", JOIN);
+    // An admin pressed plain "Approve" on the Members page first.
+    await asWebsite(admin, () =>
+      db.query("update profiles set status = 'approved' where id = $1", [user]),
+    );
+    const plan = {
+      self: "new",
+      father: "skip",
+      mother: "skip",
+      spouses: ["skip"],
+      children: [{ person: "skip" }, { person: "skip" }],
+    };
+    const me = (
+      await asWebsite(admin, () =>
+        db.query<{ id: string }>("select approve_join_request($1, $2) as id", [
+          user,
+          JSON.stringify(plan),
+        ]),
+      )
+    ).rows[0].id;
+    const { rows } = await db.query<{ status: string; person_id: string }>(
+      "select status, person_id from profiles where id = $1",
+      [user],
+    );
+    expect(rows[0]).toEqual({ status: "approved", person_id: me });
+    expect(
+      await count("select count(*) as n from join_requests where profile_id = '" + user + "'"),
+    ).toBe(0);
+  });
+
   it("changes nothing if any step fails", async () => {
     const user = await newUser("rollback@example.com", JOIN);
     const before = await count("select count(*) as n from persons");

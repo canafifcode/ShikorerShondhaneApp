@@ -57,6 +57,8 @@ export default async function MembersPage() {
     supabase.from("join_requests").select("profile_id").returns<{ profile_id: string }[]>(),
   ]);
   const hasRequest = new Set(requests?.map((r) => r.profile_id));
+  /** Has family details waiting to go into the tree (approved or not). */
+  const needsTree = (p: Profile) => p.status !== "blocked" && !p.person_id && hasRequest.has(p.id);
 
   const linked = new Set(profiles?.map((p) => p.person_id).filter(Boolean));
   const byId = new Map(people?.map((p) => [p.id, p]));
@@ -97,6 +99,7 @@ export default async function MembersPage() {
                   </td>
                   <td className="space-x-1 px-4 py-3">
                     <Badge color={STATUS_COLOR[p.status]}>{p.status}</Badge>
+                    {p.status === "approved" && !p.person_id && <Badge color="amber">not in tree</Badge>}
                     {p.is_super_admin ? (
                       <Badge color="blue">super admin</Badge>
                     ) : (
@@ -130,7 +133,8 @@ export default async function MembersPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    {p.status === "pending" && hasRequest.has(p.id) && (
+                    {/* Until they're in the tree, their join request waits here, even if someone pressed Approve. */}
+                    {needsTree(p) && (
                       <div className="mb-2 flex justify-end">
                         <Link href={`/admin/members/${p.id}`} className={buttonClass("success", "sm")}>
                           Review and add to tree
@@ -146,7 +150,11 @@ export default async function MembersPage() {
                           value={b.change}
                           variant={b.variant}
                           size="sm"
-                          confirm={b.confirm?.(p.full_name || p.email || "this member")}
+                          confirm={
+                            b.change === "approve" && needsTree(p)
+                              ? `Approve ${p.full_name || p.email || "this member"} without adding them to the family tree? They won't appear in People or the tree until you use "Review and add to tree".`
+                              : b.confirm?.(p.full_name || p.email || "this member")
+                          }
                         >
                           {b.label}
                         </SubmitButton>

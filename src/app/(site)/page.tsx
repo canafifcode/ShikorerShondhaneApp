@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
@@ -9,6 +10,7 @@ import { Logo } from "@/components/logo";
 import { EventStatusBadge, eventWhen } from "@/components/memories/event-bits";
 import { getI18n } from "@/lib/i18n/server";
 import type { Format, Messages } from "@/lib/i18n";
+import { about } from "@/lib/i18n/messages/about";
 
 const primary =
   "inline-flex items-center justify-center rounded-full bg-emerald-700 px-6 py-2.5 font-medium text-white shadow-sm transition hover:bg-emerald-800 hover:shadow";
@@ -49,6 +51,8 @@ export default async function HomePage() {
       <Suspense fallback={null}>
         <ForYou />
       </Suspense>
+
+      <FromTheDeveloper />
     </div>
   );
 }
@@ -200,6 +204,34 @@ async function ForYou() {
         )}
       </section>
     </>
+  );
+}
+
+/** A short note from whoever built the site, linking to the full one on /about. Always in English. */
+function FromTheDeveloper() {
+  const m = about;
+  return (
+    <section lang="en" className="flex flex-col gap-5 rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:flex-row sm:items-center sm:gap-8 sm:p-9">
+      <div className="flex-1">
+        <p className={eyebrow}>{m.eyebrow}</p>
+        <blockquote className="font-display mt-3 text-xl leading-relaxed text-stone-800 sm:text-2xl">
+          “{m.teaser}”
+        </blockquote>
+        <p className="mt-4 flex items-center gap-3 text-sm text-stone-600">
+          <Image
+            src={m.face}
+            alt=""
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-full object-cover ring-2 ring-white shadow-sm"
+          />
+          {m.name}
+        </p>
+      </div>
+      <Link href="/about" className={`${secondary} shrink-0 text-sm`}>
+        {m.readMore}
+      </Link>
+    </section>
   );
 }
 
