@@ -66,6 +66,9 @@ async function LocalizedSite({ children }: { children: React.ReactNode }) {
             </div>
           </MobileMenu>
           <Suspense fallback={null}>
+            <AdminButton label={nav.admin} />
+          </Suspense>
+          <Suspense fallback={null}>
             <SignedInTimeout />
           </Suspense>
         </nav>
@@ -106,6 +109,27 @@ function HeaderShell() {
         <Logo size={44} preload />
       </div>
     </header>
+  );
+}
+
+/** Small top-right shortcut to the admin panel, only for approved admins. The panel checks again itself. */
+async function AdminButton({ label }: { label: string }) {
+  const session = await getSession();
+  if (session?.profile.role !== "admin" || session.profile.status !== "approved") return null;
+  return (
+    <Link
+      href="/admin"
+      className="keep-colors inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-white ring-1 ring-white/15 transition hover:bg-slate-700"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-3 w-3">
+        <path
+          fillRule="evenodd"
+          d="M10 1.5 3 4.2v5.1c0 4.3 2.9 8.1 7 9.2 4.1-1.1 7-4.9 7-9.2V4.2L10 1.5Zm3.2 6.3a.8.8 0 0 0-1.2-1l-2.8 3.4-1.4-1.4a.8.8 0 1 0-1.1 1.1l2 2a.8.8 0 0 0 1.2-.1l3.3-4Z"
+          clipRule="evenodd"
+        />
+      </svg>
+      {label}
+    </Link>
   );
 }
 

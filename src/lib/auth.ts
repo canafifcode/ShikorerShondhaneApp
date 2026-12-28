@@ -31,8 +31,10 @@ export async function requireUser(next = "/") {
 /** For the admin panel. Sends anyone who isn't an approved admin to the admin login. */
 export async function requireAdmin() {
   const session = await getSession();
-  if (!session || session.profile.role !== "admin" || session.profile.status !== "approved") {
-    redirect("/admin/login");
+  if (!session) redirect("/admin/login");
+  // Signed in, but not an admin: say so instead of just asking them to sign in again.
+  if (session.profile.role !== "admin" || session.profile.status !== "approved") {
+    redirect("/admin/login?reason=denied");
   }
   return session;
 }

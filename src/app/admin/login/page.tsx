@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
@@ -35,6 +36,17 @@ async function AdminLoginForm({ searchParams }: Pick<PageProps<"/admin/login">, 
   const { next, reason } = await searchParams;
   return (
     <>
+      {reason === "denied" && (
+        <div role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+          <p className="font-semibold">Access denied</p>
+          <p className="mt-1">
+            Only family admins can open the admin panel, and your account isn&apos;t an admin.{" "}
+            <Link href="/" className="font-medium underline">
+              Back to the site
+            </Link>
+          </p>
+        </div>
+      )}
       <SignedOutNotice reason={reason} tone="admin" />
       <AuthForm
         action={adminLogin}
