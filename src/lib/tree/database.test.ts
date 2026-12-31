@@ -22,6 +22,7 @@ const MIGRATIONS = [
   "0009_join_photo.sql",
   "0010_member_photo.sql",
   "0011_remove_member.sql",
+  "0012_media_likes.sql",
 ].map((f) => sql(`supabase/migrations/${f}`));
 
 const SUPABASE_STANDINS = `
@@ -1471,5 +1472,72 @@ describe("removing a member", () => {
   it("lets the super admin remove an admin", async () => {
     await remove(superAdmin, otherAdmin);
     expect(await exists(otherAdmin)).toBe(0);
+  });
+});
+
+describe("liking memories", () => {
+  let event: string;
+  let photo: string;
+  let hidden: string;
+  let ana: string;
+  let bilal: string;
+  let waiting: string;
+
+  const toggle = (uid: string, target: string) =>
+    asWebsite(uid, () =>
+      db.query<{ liked: boolean; likes: number }>("select * from toggle_like($1)", [target]),
+    ).then((r) => ({ liked: r.rows[0].liked, likes: Number(r.rows[0].likes) }));
+  const seen = (uid: string) =>
+    asWebsite(uid, () =>
+      db.query<{ id: string; likes: number; liked: boolean }>(
+        "select id, likes, liked from event_memories($1)",
+        [event],
+      ),
+    ).then((r) => r.rows.map((x) => ({ id: x.id, likes: Number(x.likes), liked: x.liked })));
+
+  beforeAll(async () => {
+    await signInAs(null);
+    ana = await newUser("ana-likes@example.com");
+    bilal = await newUser("bilal-likes@example.com");
+    waiting = await newUser("waiting-likes@example.com");
+    await db.query("update profiles set status = 'approved' where id = any($1)", [[ana, bilal]]);
+    event = (
+      await db.query<{ id: string }>(
+        "insert into events (slug, title, year, status) values ('likes-2025', 'Likes', 2025, 'ongoing') returning id",
+      )
+    ).rows[0].id;
+    const add = async (path: string, status: string) =>
+      (
+        await db.query<{ id: string }>(
+          "insert into media (event_id, uploader_id, type, storage_path, status) values ($1, $2, 'image', $3, $4) returning id",
+          [event, ana, path, status],
+        )
+      ).rows[0].id;
+    photo = await add(`${ana}/${event}/liked.jpg`, "approved");
+    hidden = await add(`${ana}/${event}/pending.jpg`, "pending");
+  });
+
+  it("likes and unlikes, and counts everyone's likes", async () => {
+    expect(await toggle(ana, photo)).toEqual({ liked: true, likes: 1 });
+    expect(await toggle(bilal, photo)).toEqual({ liked: true, likes: 2 });
+    expect(await seen(ana)).toEqual([{ id: photo, likes: 2, liked: true }]);
+    expect(await toggle(ana, photo)).toEqual({ liked: false, likes: 1 });
+    expect(await seen(ana)).toEqual([{ id: photo, likes: 1, liked: false }]);
+    expect(await seen(bilal)).toEqual([{ id: photo, likes: 1, liked: true }]);
+  });
+
+  it("only lets approved members like approved photos", async () => {
+    await expect(toggle(waiting, photo)).rejects.toThrow(/Only family members/);
+    await expect(toggle(bilal, hidden)).rejects.toThrow(/not available/);
+  });
+
+  it("keeps the likes table out of direct reach", async () => {
+    // Supabase grants table access by default and row-level security then shows nothing;
+    // here, without those default grants, it's refused outright. Either way: nothing leaks.
+    const rows = await asWebsite(bilal, () => db.query("select * from media_likes")).then(
+      (r) => r.rows,
+      (e: Error) => (/permission denied/.test(e.message) ? [] : Promise.reject(e)),
+    );
+    expect(rows).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@ import { messages } from "../core";
 
 export const common = messages({
   en: {
-    siteName: "Shikorer Shondhane",
+    siteName: "Shekor Shondhane",
     nav: {
       events: "Events",
       tree: "Family tree",

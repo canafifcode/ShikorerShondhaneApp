@@ -1,4 +1,4 @@
-# Shikorer Shondhane
+# Shekor Shondhane
 
 Family website: family tree (ancestors, descendants, branches), yearly picnic events, and photo/video memories uploaded by members.
 

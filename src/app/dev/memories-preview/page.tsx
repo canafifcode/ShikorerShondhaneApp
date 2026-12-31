@@ -32,10 +32,12 @@ const items: GalleryItem[] = Array.from({ length: 9 }, (_, i) => ({
   caption: CAPTIONS[i % CAPTIONS.length],
   shared_by: i % 2 ? "Rina Akter" : "Tanvir Hasan",
   created_at: new Date(Date.UTC(2025, 0, 10 + i)).toISOString(),
+  likes: [0, 3, 12, 1, 0, 7][i % 6],
+  liked: i % 3 === 1,
 }));
 
 // The gallery and the upload panel with demo photos, without needing to be signed in. Development only.
-// Sending fails here (there's no account); choosing files, captions and the viewer all work.
+// Sending fails here (there's no account), and so do likes; choosing files, captions and the viewer all work.
 export default function MemoriesPreviewPage() {
   if (process.env.NODE_ENV === "production") notFound();
   return (

@@ -23,7 +23,19 @@ export default async function PersonProfilePage({ params }: PageProps<"/people/[
       <Link href="/tree" className="text-sm text-stone-500 hover:text-stone-900">
         {t.tree.profile.back}
       </Link>
-      <Suspense fallback={<div className="mx-auto h-96 max-w-3xl animate-pulse rounded-xl bg-stone-100" />}>
+      <Suspense
+        fallback={
+          // The profile's header card: photo and name.
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:flex-row sm:p-9">
+            <div className="h-36 w-36 shrink-0 animate-pulse rounded-full bg-stone-100" />
+            <div className="w-full space-y-3">
+              <div className="mx-auto h-10 w-64 max-w-full animate-pulse rounded bg-stone-100 sm:mx-0" />
+              <div className="mx-auto h-5 w-40 animate-pulse rounded bg-stone-100 sm:mx-0" />
+              <div className="mx-auto h-9 w-72 max-w-full animate-pulse rounded-full bg-stone-100 sm:mx-0" />
+            </div>
+          </div>
+        }
+      >
         <ProfileContent params={params} />
       </Suspense>
     </div>

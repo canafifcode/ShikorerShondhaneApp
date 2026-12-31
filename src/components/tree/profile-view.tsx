@@ -42,7 +42,7 @@ export function ProfileView({
   const married = families.some((f) => f.spouse);
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6 sm:space-y-8">
+    <article className="handoff mx-auto max-w-3xl space-y-6 sm:space-y-8">
       <header className="canopy kantha-frame flex flex-col items-center gap-6 overflow-hidden rounded-2xl border border-stone-200 bg-white p-7 text-center shadow-sm sm:flex-row sm:p-9 sm:text-left">
         <Avatar person={person} className="h-36 w-36 shrink-0 text-3xl ring-4 ring-white shadow-md" />
         <div className="min-w-0 flex-1">

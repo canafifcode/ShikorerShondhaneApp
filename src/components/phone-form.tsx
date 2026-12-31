@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { updatePhone } from "@/app/(site)/account/actions";
 import { formatPhone } from "@/lib/phone";
 import { useI18n } from "@/components/i18n";
+import { Busy } from "@/components/motion";
 
 /** The account's phone number, with a way to add or change it. */
 export function PhoneForm({ phone }: { phone: string | null }) {
@@ -51,9 +52,11 @@ export function PhoneForm({ phone }: { phone: string | null }) {
           <button
             type="submit"
             disabled={pending}
-            className="shrink-0 rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+            className="relative shrink-0 overflow-hidden rounded-md bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
           >
-            {pending ? m.saving : m.save}
+            <Busy pending={pending} busyText={m.saving}>
+              {m.save}
+            </Busy>
           </button>
         </div>
       </label>

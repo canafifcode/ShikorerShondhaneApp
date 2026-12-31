@@ -27,7 +27,16 @@ export default async function EventPage({ params, searchParams }: PageProps<"/ev
       <Link href="/events" className="inline-flex items-center gap-1 text-sm text-stone-500 hover:text-stone-900">
         {t.events.page.back}
       </Link>
-      <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-stone-100" />}>
+      <Suspense
+        fallback={
+          // The picnic's header card, as it will look.
+          <div className="space-y-3 rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:p-9">
+            <div className="h-4 w-48 animate-pulse rounded bg-stone-100" />
+            <div className="h-9 w-72 max-w-full animate-pulse rounded bg-stone-100" />
+            <div className="h-4 w-60 max-w-full animate-pulse rounded bg-stone-100" />
+          </div>
+        }
+      >
         <EventContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
@@ -50,7 +59,7 @@ async function EventContent({ params, searchParams }: PageProps<"/events/[slug]"
   const when = eventWhen(event, fmt);
 
   return (
-    <div className="space-y-10">
+    <div className="handoff space-y-10">
       <header className={`overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm ${cover ? "" : "canopy kantha-frame"}`}>
         {cover && (
           // eslint-disable-next-line @next/next/no-img-element -- signed URLs change every request
@@ -122,7 +131,8 @@ async function Memories({
   const urls = await signedUrls(supabase, rows.map((r) => r.storage_path));
   const items = rows
     .filter((r) => urls.has(r.storage_path))
-    .map((r) => ({ ...r, url: urls.get(r.storage_path)! }));
+    // Before migration 0012 there are no likes yet: start everyone at none.
+    .map((r) => ({ ...r, url: urls.get(r.storage_path)!, likes: Number(r.likes ?? 0), liked: Boolean(r.liked) }));
   const total = Number(rows[0]?.total ?? 0);
 
   return (

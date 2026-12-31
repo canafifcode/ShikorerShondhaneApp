@@ -124,4 +124,6 @@ export type Memory = {
   created_at: string;
   shared_by: string | null;
   total: number;
+  likes: number;
+  liked: boolean;
 };

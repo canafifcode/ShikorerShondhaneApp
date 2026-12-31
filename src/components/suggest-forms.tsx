@@ -7,6 +7,7 @@ import { MEDIA_BUCKET } from "@/lib/storage";
 import type { FormState } from "@/lib/forms";
 import { RELATIONS, type PersonValues, type Relation } from "@/lib/suggestions";
 import { useI18n } from "@/components/i18n";
+import { Busy } from "@/components/motion";
 import { PHOTO_SIZES, shrinkPhoto } from "@/lib/shrink-photo";
 import {
   suggestEdit,
@@ -456,9 +457,11 @@ function Submit({ pending, error }: { pending: boolean; error?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+        className="relative overflow-hidden rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
       >
-        {pending ? t.suggest.sending : t.suggest.send}
+        <Busy pending={pending} busyText={t.suggest.sending}>
+          {t.suggest.send}
+        </Busy>
       </button>
     </div>
   );

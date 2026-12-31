@@ -87,6 +87,8 @@ function TreeCanvas({
     initialPersonId ?? null,
   );
   const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const searchOpen = searching || query !== "";
 
   const branch = branches.find((b) => b.id === branchId);
   const visible = useMemo(() => {
@@ -287,13 +289,39 @@ function TreeCanvas({
         />
 
         <Panel position="top-left" className="flex flex-wrap items-start gap-2">
-          <div className="relative">
+          {/* Search: a round button that opens into a field, and closes again when left empty. */}
+          <div className="group/search relative">
+            <svg
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500 group-focus-within/search:text-emerald-700"
+            >
+              <path
+                fillRule="evenodd"
+                d="M9 3.5a5.5 5.5 0 1 0 3.4 9.8l3.1 3.2a.8.8 0 1 0 1.1-1.1l-3.1-3.2A5.5 5.5 0 0 0 9 3.5ZM5 9a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z"
+                clipRule="evenodd"
+              />
+            </svg>
             <input
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={bar.find}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setQuery("");
+                  e.currentTarget.blur();
+                }
+              }}
+              onFocus={() => setSearching(true)}
+              onBlur={() => setSearching(false)}
+              placeholder={searchOpen ? bar.find : ""}
               aria-label={bar.findLabel}
-              className="w-56 rounded-md border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-emerald-600 focus:outline-none"
+              className={`h-10 rounded-full border bg-white py-2 text-sm shadow-sm transition-[width,padding,border-color,box-shadow] duration-300 ease-out focus:outline-none motion-reduce:transition-none ${
+                searchOpen
+                  ? "w-64 cursor-text border-emerald-600 pl-9 pr-3 shadow-md"
+                  : "w-10 cursor-pointer border-stone-300 px-0 text-transparent"
+              }`}
             />
             {matches.length > 0 && (
               <ul className="absolute z-20 mt-1 w-72 overflow-hidden rounded-md border border-stone-200 bg-white shadow-lg">

@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </span>
           <div>
             <p className="text-xs uppercase tracking-wider text-slate-400">Admin panel</p>
-            <p className="font-semibold text-white">Shikorer Shondhane</p>
+            <p className="font-semibold text-white">Shekor Shondhane</p>
           </div>
         </div>
         <AdminNav />

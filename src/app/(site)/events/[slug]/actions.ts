@@ -117,3 +117,13 @@ export async function removeMyUpload(form: FormData) {
   if (slug) revalidatePath(`/events/${slug}`);
   revalidatePath("/admin/media");
 }
+
+/** Likes or unlikes an approved photo or video for the member; returns the new state. */
+export async function toggleLike(mediaId: string): Promise<{ liked: boolean; likes: number } | { error: true }> {
+  const id = z.uuid().safeParse(mediaId);
+  if (!id.success) return { error: true };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("toggle_like", { target: id.data }).single<{ liked: boolean; likes: number }>();
+  if (error || !data) return { error: true };
+  return { liked: data.liked, likes: Number(data.likes) };
+}

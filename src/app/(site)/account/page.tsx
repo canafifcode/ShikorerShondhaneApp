@@ -33,7 +33,7 @@ async function AccountDetails() {
   const a = t.account;
 
   return (
-    <>
+    <div className="handoff space-y-8">
       <ApprovalNotice status={profile.status} />
       <dl className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white shadow-sm">
         <Row label={a.name} value={profile.full_name || "—"} />
@@ -45,7 +45,7 @@ async function AccountDetails() {
       {profile.status === "pending" && <JoinRequestDetails userId={user.id} t={t} fmt={fmt} />}
       {profile.status === "approved" && <MyPhoto profile={profile} t={t} />}
       {profile.status === "approved" && <MySuggestions userId={user.id} t={t} />}
-    </>
+    </div>
   );
 }
 

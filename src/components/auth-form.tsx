@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { FormState } from "@/lib/forms";
 import { useI18n } from "@/components/i18n";
+import { Busy } from "@/components/motion";
 
 type Field = {
   name: string;
@@ -63,9 +64,11 @@ export function AuthForm({ action, fields, submitLabel, next, tone = "site" }: P
       <button
         type="submit"
         disabled={pending}
-        className={`w-full rounded-md px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${button}`}
+        className={`relative w-full overflow-hidden rounded-md px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${button}`}
       >
-        {pending ? t.common.pleaseWait : submitLabel}
+        <Busy pending={pending} busyText={t.common.pleaseWait}>
+          {submitLabel}
+        </Busy>
       </button>
     </form>
   );

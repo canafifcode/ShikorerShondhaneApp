@@ -69,6 +69,11 @@ export const events = messages({
       previous: "Previous",
       next: "Next",
       sharedBy: (name: string) => `Shared by ${name}`,
+      like: "Like",
+      unlike: "Remove your like",
+      likes: (n: number) => (n === 1 ? "1 like" : `${n} likes`),
+      likeFailed: "Couldn't save your like. Please try again.",
+      doubleTap: "Double-tap the photo to like it",
     },
     errors: {
       notApproved: "Your account needs to be approved before you can share.",
@@ -147,6 +152,11 @@ export const events = messages({
       previous: "আগেরটি",
       next: "পরেরটি",
       sharedBy: (name: string) => `শেয়ার করেছেন ${name}`,
+      like: "ভালো লেগেছে",
+      unlike: "ভালো লাগা সরান",
+      likes: (n: number) => `${n.toLocaleString("bn-BD")} জনের ভালো লেগেছে`,
+      likeFailed: "আপনার ভালো লাগা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+      doubleTap: "ভালো লাগলে ছবিতে দুবার ট্যাপ করুন",
     },
     errors: {
       notApproved: "শেয়ার করার আগে আপনার অ্যাকাউন্ট অনুমোদিত হতে হবে।",

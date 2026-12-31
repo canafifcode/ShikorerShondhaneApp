@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SignupState, SignupValues } from "@/app/(site)/login/actions";
 import { useI18n } from "@/components/i18n";
+import { Busy } from "@/components/motion";
 import { PhotoChooser, prepareProfilePhoto, uploadJoinPhoto } from "@/components/profile-photo";
 
 type Action = (state: SignupState, formData: FormData) => Promise<SignupState>;
@@ -70,9 +71,11 @@ export function SignupForm({ action }: { action: Action }) {
       <button
         type="submit"
         disabled={pending || photo.preparing}
-        className="w-full rounded-md bg-emerald-700 px-4 py-2.5 font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-60"
+        className="relative w-full overflow-hidden rounded-md bg-emerald-700 px-4 py-2.5 font-medium text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-60"
       >
-        {pending ? t.common.pleaseWait : t.auth.signup.submit}
+        <Busy pending={pending} busyText={t.common.pleaseWait}>
+          {t.auth.signup.submit}
+        </Busy>
       </button>
     </form>
   );

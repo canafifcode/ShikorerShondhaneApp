@@ -7,6 +7,7 @@ import { signedUrls } from "@/lib/storage";
 import type { FamilyEvent } from "@/lib/types";
 import { EventStatusBadge, eventWhen } from "@/components/memories/event-bits";
 import { getI18n } from "@/lib/i18n/server";
+import { VelocityTilt } from "@/components/motion";
 
 export const metadata: Metadata = { title: "Picnics & memories" };
 
@@ -49,12 +50,13 @@ async function EventList() {
   approved?.forEach((m) => counts.set(m.event_id, (counts.get(m.event_id) ?? 0) + 1));
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="handoff grid gap-4 sm:grid-cols-2">
       {events.map((e) => {
         const cover = e.cover_path ? covers.get(e.cover_path) : undefined;
         const n = counts.get(e.id) ?? 0;
         return (
           <li key={e.id}>
+            <VelocityTilt className="h-full">
             <Link
               href={`/events/${encodeURIComponent(e.slug)}`}
               className="group block h-full overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
@@ -81,6 +83,7 @@ async function EventList() {
                 )}
               </div>
             </Link>
+            </VelocityTilt>
           </li>
         );
       })}
@@ -92,7 +95,15 @@ function EventsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {[0, 1].map((i) => (
-        <div key={i} className="h-64 animate-pulse rounded-lg bg-stone-100" />
+        // Same shape as a card, so the real one lands where this was.
+        <div key={i} className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+          <div className="aspect-[2/1] animate-pulse bg-stone-100" />
+          <div className="space-y-2.5 p-5">
+            <div className="h-3.5 w-40 animate-pulse rounded bg-stone-100" />
+            <div className="h-5 w-56 animate-pulse rounded bg-stone-100" />
+            <div className="h-3.5 w-32 animate-pulse rounded bg-stone-100" />
+          </div>
+        </div>
       ))}
     </div>
   );

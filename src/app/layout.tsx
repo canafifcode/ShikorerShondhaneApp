@@ -19,7 +19,7 @@ const heading = Tiro_Bangla({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Shikorer Shondhane", template: "%s · Shikorer Shondhane" },
+  title: { default: "Shekor Shondhane", template: "%s · Shekor Shondhane" },
   description: "Our family tree, gatherings and memories.",
 };
 

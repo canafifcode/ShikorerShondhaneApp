@@ -19,7 +19,7 @@ export default function AdminLoginPage({ searchParams }: PageProps<"/admin/login
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
         <Logo size={96} preload className="mb-4" />
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-          Shikorer Shondhane
+          Shekor Shondhane
         </p>
         <h1 className="mb-6 mt-1 text-2xl font-semibold text-slate-900">Admin panel</h1>
         <Suspense

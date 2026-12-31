@@ -7,6 +7,7 @@ import { signedUrls } from "@/lib/storage";
 import { daysUntil, pickNextEvent } from "@/lib/home";
 import type { FamilyEvent, MediaType } from "@/lib/types";
 import { Logo } from "@/components/logo";
+import { Magnetic, VelocityTilt } from "@/components/motion";
 import { EventStatusBadge, eventWhen } from "@/components/memories/event-bits";
 import { getI18n } from "@/lib/i18n/server";
 import type { Format, Messages } from "@/lib/i18n";
@@ -29,22 +30,26 @@ export default async function HomePage() {
         <div className="rise rise-2">
           {/* The name in the other language, as a small line above. */}
           <p lang={lang === "bn" ? "en" : "bn"} className={`${eyebrow} ${lang === "bn" ? "" : "normal-case tracking-normal text-sm"}`}>
-            {lang === "bn" ? "Shikorer Shondhane" : "শেকড় সন্ধানে"}
+            {lang === "bn" ? "Shekor Shondhane" : "শেকড় সন্ধানে"}
           </p>
           <h1 className="mt-2 text-5xl text-emerald-900 sm:text-6xl">{t.common.siteName}</h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600">{h.tagline}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3 sm:justify-start">
-            <Link href="/tree" className={primary}>
-              {h.exploreTree}
-            </Link>
-            <Link href="/events" className={secondary}>
-              {h.picnics}
-            </Link>
+            <Magnetic>
+              <Link href="/tree" className={primary}>
+                {h.exploreTree}
+              </Link>
+            </Magnetic>
+            <Magnetic>
+              <Link href="/events" className={secondary}>
+                {h.picnics}
+              </Link>
+            </Magnetic>
           </div>
         </div>
       </section>
 
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-stone-100" />}>
+      <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl border border-stone-200 bg-stone-100" />}>
         <NextPicnic />
       </Suspense>
 
@@ -74,7 +79,7 @@ async function NextPicnic() {
   const heading = h.next[event.status];
 
   return (
-    <section className="kantha-frame overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50 shadow-sm">
+    <section className="handoff kantha-frame overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50 shadow-sm">
       <div className="flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
         <div>
           <p className={eyebrow}>{heading}</p>
@@ -93,9 +98,11 @@ async function NextPicnic() {
               {days > 0 && <p className="text-sm text-stone-600">{h.daysToGo(days)}</p>}
             </div>
           )}
-          <Link href={`/events/${encodeURIComponent(event.slug)}`} className={`${primary} shrink-0 text-sm`}>
-            {event.status === "upcoming" ? h.seeDetails : h.seePhotos}
-          </Link>
+          <Magnetic className="shrink-0">
+            <Link href={`/events/${encodeURIComponent(event.slug)}`} className={`${primary} text-sm`}>
+              {event.status === "upcoming" ? h.seeDetails : h.seePhotos}
+            </Link>
+          </Magnetic>
         </div>
       </div>
     </section>
@@ -149,7 +156,7 @@ async function ForYou() {
 
   return (
     <>
-      <section className="grid grid-cols-3 gap-3 sm:gap-4">
+      <section className="handoff grid grid-cols-3 gap-3 sm:gap-4">
         {stats.map((s) => (
           <Link
             key={s.label}
@@ -162,7 +169,7 @@ async function ForYou() {
         ))}
       </section>
 
-      <section className="space-y-4">
+      <section className="handoff space-y-4">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl text-stone-900">{h.recent}</h2>
           <Link href="/events" className="text-sm font-medium text-emerald-800 hover:underline">
@@ -175,6 +182,7 @@ async function ForYou() {
               const url = urls.get(m.storage_path);
               return (
                 <li key={m.id}>
+                  <VelocityTilt>
                   <Link
                     href={m.events ? `/events/${encodeURIComponent(m.events.slug)}` : "/events"}
                     className="group relative block aspect-square overflow-hidden rounded-xl bg-stone-200 shadow-sm"
@@ -193,6 +201,7 @@ async function ForYou() {
                       </span>
                     )}
                   </Link>
+                  </VelocityTilt>
                 </li>
               );
             })}
@@ -237,7 +246,7 @@ function FromTheDeveloper() {
 
 function HowToJoin({ m, fmt }: { m: Messages["home"]["join"]; fmt: Format }) {
   return (
-    <section className="rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:p-9">
+    <section className="handoff rounded-2xl border border-stone-200 bg-white p-7 shadow-sm sm:p-9">
       <h2 className="text-3xl text-stone-900">{m.title}</h2>
       <p className="mt-2 max-w-2xl text-stone-600">{m.intro}</p>
       <ol className="mt-7 grid gap-6 sm:grid-cols-3">
@@ -254,9 +263,11 @@ function HowToJoin({ m, fmt }: { m: Messages["home"]["join"]; fmt: Format }) {
         ))}
       </ol>
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/signup" className={primary}>
-          {m.cta}
-        </Link>
+        <Magnetic>
+          <Link href="/signup" className={primary}>
+            {m.cta}
+          </Link>
+        </Magnetic>
         <Link href="/login" className={secondary}>
           {m.logIn}
         </Link>
